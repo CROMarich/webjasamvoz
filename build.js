@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const SITE = require('./site.config');
 const { illustrate } = require('./illustrations');
+const { linksFor } = require('./sources');
 // Društvene mreže ne prikazuju SVG, pa iz ilustracija radimo PNG za og:image (ako je paket instaliran).
 let Resvg = null;
 try { ({ Resvg } = require('@resvg/resvg-js')); } catch { console.warn('Paket @resvg/resvg-js nije instaliran, og:image se preskače (npm install).'); }
@@ -62,13 +63,18 @@ function parse(file) {
     slug: path.basename(file, '.html'), ...meta, body, date, updated, srcName, srcUrl, author,
     authorSlug: meta.author || SITE.defaultAuthor,
     news: meta.category === 'Vijesti',
+    tool: meta.tool === 'true',
+    // Vijest nastala prema starijoj objavi drugog medija: datum izvora prikazujemo uz članak.
+    srcDate: meta.publish && meta.date && meta.date < meta.publish ? day(meta.date) : null,
     words: strip(body).split(' ').length,
   };
 }
 
 // Emoji u tekstu odaju šablonu, pa ih uklanjamo i iz starih datoteka.
 function cleanBody(body) {
-  return body.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]\s?/gu, '');
+  return body.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]\s?/gu, '')
+    // Primjeri u vodičima su ilustrativni, pa ih tako i označavamo.
+    .replace(/(<h[23][^>]*>)Primjer iz prakse(<\/h[23]>)/g, '$1Ilustrativan primjer$2');
 }
 
 // Sadržaj se uvijek generira iz h2 naslova, pa ne može zaostati za tekstom.
@@ -110,7 +116,14 @@ for (const p of posts.filter(p => !p.image)) {
     p.ogImage = `images/og/${p.slug}.png`;
   }
 }
+// Obavezna vanjska poveznica: članak bez poveznice u tekstu i bez izvora dobiva službene stranice prema temi.
+for (const p of posts) {
+  const has = /href="https?:\/\//.test(p.body) || !!p.srcUrl;
+  p.refs = has ? [] : linksFor(p);
+  if (!has && !p.refs.length) throw new Error(`Članak nema nijednu vanjsku poveznicu: ${p.slug}`);
+}
 const news = posts.filter(p => p.news);
+const tools = posts.filter(p => p.tool).sort((a, b) => a.title.localeCompare(b.title, 'hr'));
 const guides = posts.filter(p => !p.news).sort((a, b) => b.updated - a.updated || a.title.localeCompare(b.title, 'hr'));
 
 // ---------- dijelovi stranice ----------
@@ -141,6 +154,7 @@ function header(p) {
       ${main.map(c => `<a href="${p}${catUrl(c.name)}">${c.name}</a>`).join('\n      ')}
       <div class="dropdown"><button aria-haspopup="true">Više</button><div class="menu">
         ${more.map(c => `<a href="${p}${catUrl(c.name)}">${c.name}</a>`).join('')}
+        <a href="${p}alati.html">Kalkulatori i alati</a>
         <a href="${p}svi-clanci.html">Svi članci</a>
       </div></div>
       <a href="${p}pretraga.html" class="search-link" aria-label="Pretraga"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></a>
@@ -154,7 +168,7 @@ function footer(p) {
       <div><a href="${p}index.html" class="logo">${logo}<span>JaSam<b>Vozač</b></span></a>
         <p>${SITE.tagline}. Pišemo o autoškoli, propisima, održavanju, kupnji vozila i električnoj mobilnosti.</p></div>
       <div><h4>Rubrike</h4>${CATEGORIES.slice(0, 5).map(c => `<a href="${p}${catUrl(c.name)}">${c.name}</a>`).join('')}</div>
-      <div><h4>Još</h4>${CATEGORIES.slice(5).map(c => `<a href="${p}${catUrl(c.name)}">${c.name}</a>`).join('')}<a href="${p}svi-clanci.html">Svi članci</a></div>
+      <div><h4>Još</h4>${CATEGORIES.slice(5).map(c => `<a href="${p}${catUrl(c.name)}">${c.name}</a>`).join('')}<a href="${p}alati.html">Kalkulatori i alati</a><a href="${p}svi-clanci.html">Svi članci</a></div>
       <div><h4>O stranici</h4><a href="${p}o-nama.html">O nama</a><a href="${p}impresum.html">Impresum</a><a href="${p}kontakt.html">Kontakt</a><a href="${p}pravila-privatnosti.html">Pravila privatnosti</a><a href="${p}kolacici.html">Kolačići</a><a href="${p}uvjeti-koristenja.html">Uvjeti korištenja</a><a href="${p}odricanje-odgovornosti.html">Odricanje odgovornosti</a><a href="#" data-cookie-settings>Postavke kolačića</a></div>
     </div>
     <div class="footer-bottom">© ${SITE.founded} ${SITE.name}. Sva prava pridržana. Sadržaj je informativne naravi i ne zamjenjuje službene izvore ni stručni savjet.</div>
@@ -270,7 +284,8 @@ for (const p of posts) {
     const paras = [...body.matchAll(/<\/p>/g)];
     if (paras.length > 6) { const at = paras[Math.floor(paras.length / 3)].index + 4; body = body.slice(0, at) + adSlot('inArticle') + body.slice(at); }
   }
-  const source = p.srcUrl ? `<p class="source">Izvor: <a href="${p.srcUrl}" rel="nofollow noopener" target="_blank">${p.srcName}</a></p>` : '';
+  const source = (p.refs.length ? `<section class="refs"><h2 id="sluzbeni-izvori">Službene informacije i korisne poveznice</h2><p>Podatke iz članka možete provjeriti i dopuniti na ovim stranicama:</p><ul>${p.refs.map(([n, u]) => `<li><a href="${u}" rel="noopener" target="_blank">${n}</a></li>`).join('')}</ul></section>` : '')
+    + (p.srcUrl ? `<p class="source">Izvor: <a href="${p.srcUrl}" rel="nofollow noopener" target="_blank">${p.srcName}</a>${p.srcDate ? `, objava od ${fmtDate(p.srcDate)}` : ''}</p>` : '');
   const html = `<div class="container article-layout">
     <article class="article">
       <nav class="breadcrumb" aria-label="Putanja"><a href="../index.html">Naslovnica</a><span>/</span><a href="../${catUrl(p.category)}">${p.category}</a></nav>
@@ -279,6 +294,7 @@ for (const p of posts) {
       <div class="byline">
         <a class="author" href="../autor/${p.authorSlug}.html">${p.author.name}</a>
         <span>${dateLine}</span>
+        ${p.srcDate ? `<span>Prema objavi izvora od <time datetime="${iso(p.srcDate)}">${fmtDate(p.srcDate)}</time></span>` : ''}
         ${p.news ? '' : `<span>${p.readtime || Math.ceil(p.words / 200)} min čitanja</span>`}
       </div>
       ${p.image ? thumb(p, '../', true) : ''}
@@ -363,7 +379,9 @@ for (const c of CATEGORIES) {
     </section>` : ''}
     <section class="section"><div class="section-head" style="--c:${cat('Vijesti').color}"><h2>Vijesti</h2><a href="${catUrl('Vijesti')}">Sve vijesti →</a></div>
       <div class="grid four">${restNews.slice(5, 13).map(p => card(p, '', { noDesc: true })).join('')}</div></section>
-    <section class="popular"><h2>Najčitaniji vodiči</h2><ol>${popular.map(p => `<li><a href="blog/${p.slug}.html">${p.title}</a></li>`).join('')}</ol></section>
+    ${tools.length ? `<section class="section"><div class="section-head" style="--c:#0f766e"><h2>Kalkulatori i alati</h2><a href="alati.html">Svi alati →</a></div>
+      <div class="grid four">${tools.slice(0, 4).map(p => card(p, '', { noDesc: true })).join('')}</div></section>` : ''}
+    <section class="popular"><h2>Preporučeni vodiči</h2><ol>${popular.map(p => `<li><a href="blog/${p.slug}.html">${p.title}</a></li>`).join('')}</ol></section>
     ${sections}
   </div>`;
   write('index.html', page({ title: `${SITE.name} | ${SITE.tagline}`, description: 'Vijesti i praktični vodiči za vozače u Hrvatskoj: autoškola, propisi, održavanje, uvoz i registracija vozila, kupnja automobila i električna vozila.', rel: 'index.html', body: html, prefix: '',
@@ -380,6 +398,14 @@ for (const c of CATEGORIES) {
   write('svi-clanci.html', page({ title: `Svi članci | ${SITE.name}`, description: 'Popis svih objavljenih članaka, vodiča i vijesti na portalu JaSamVozač, razvrstan po rubrikama.', rel: 'svi-clanci.html', prefix: '',
     body: `<div class="container narrow"><h1 class="page-title">Svi članci</h1><div class="archive-grid">${byCat}</div></div>` }));
   sitemap.push(['svi-clanci.html', posts[0].updated]);
+
+  if (tools.length) {
+    const intro = 'Kalkulatori, kontrolne liste i tablice koje smo sami izradili. Uz svaki podatak stoji službeni izvor i datum provjere, a sve iznose možete promijeniti prema vlastitom slučaju.';
+    write('alati.html', page({ title: `Kalkulatori i alati za vozače | ${SITE.name}`, description: intro, rel: 'alati.html', prefix: '',
+      body: `<div class="container"><header class="cat-head" style="--c:#0f766e"><nav class="breadcrumb"><a href="index.html">Naslovnica</a><span>/</span>Kalkulatori i alati</nav><h1>Kalkulatori i alati</h1><p>${intro}</p></header>
+        <div class="grid">${tools.map(p => card(p, '')).join('')}</div></div>` }));
+    sitemap.push(['alati.html', tools.reduce((d, p) => p.updated > d ? p.updated : d, tools[0].updated)]);
+  } else fs.rmSync(path.join(ROOT, 'alati.html'), { force: true });
 
   fs.mkdirSync(path.join(ROOT, 'js'), { recursive: true });
   const idx = posts.map(p => ({ u: `blog/${p.slug}.html`, t: p.title, d: p.description, c: p.category }));
@@ -435,6 +461,19 @@ else fs.rmSync(path.join(ROOT, 'ads.txt'), { force: true });
 
 console.log(`Objavljeno: ${posts.length} članaka (${news.length} vijesti), ${CATEGORIES.length} rubrika.${ads ? '' : ' AdSense ID nije postavljen.'}`);
 if (scheduled.length) console.log(`Na čekanju: ${scheduled.length} članaka. Sljedeći ${iso(scheduled[0].date)}: ${scheduled[0].title}. Zadnji ${iso(scheduled.at(-1).date)}.`);
+
+// Pravilo portala: svaki dan mora izaći barem jedan novi članak.
+{
+  const days = new Set(allPosts.map(p => iso(p.date)));
+  const last = scheduled.length ? scheduled.at(-1).date : NOW;
+  const gaps = [];
+  for (const d = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate()); d <= last; d.setDate(d.getDate() + 1)) if (!days.has(iso(d))) gaps.push(iso(d));
+  const left = Math.max(Math.round((last - NOW) / 864e5), 0);
+  if (gaps.length) console.log(`\nUPOZORENJE: dani bez novog članka (${gaps.length}): ${gaps.slice(0, 10).join(', ')}${gaps.length > 10 ? '…' : ''}`);
+  if (left < 30) console.log(`\nUPOZORENJE: zaliha članaka pokriva još samo ${left} dana. Dodajte nove članke u content/ i pokrenite node schedule.js.`);
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+    `Objavljeno ${posts.length} članaka, danas novih: ${posts.filter(p => iso(p.date) === iso(NOW)).length}. Na čekanju ${scheduled.length}, zaliha za ${left} dana.${gaps.length ? ` **Dani bez članka: ${gaps.slice(0, 10).join(', ')}**` : ''}\n`);
+}
 
 // Provjera prije prijave na AdSense: upozori na podatke koji još nedostaju.
 {

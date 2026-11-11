@@ -42,3 +42,24 @@ if (q && window.SEARCH_INDEX) {
   run();
   q.focus();
 }
+
+// Alati: ispis i kontrolne liste koje pamte označeno na ovom uređaju.
+document.querySelectorAll('[data-print]').forEach(b => b.addEventListener('click', () => window.print()));
+document.querySelectorAll('.checklist').forEach((list, li) => {
+  const key = 'lista:' + location.pathname + ':' + li;
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(key) || '[]'); } catch {}
+  const boxes = [...list.querySelectorAll('input[type="checkbox"]')];
+  const counter = document.querySelector('[data-count]');
+  const all = () => [...document.querySelectorAll('.checklist input[type="checkbox"]')];
+  const count = () => { if (counter) { const a = all().filter(b => !b.closest('[hidden]')); counter.textContent = `${a.filter(b => b.checked).length} / ${a.length}`; } };
+  boxes.forEach((b, i) => {
+    b.checked = !!saved[i];
+    b.addEventListener('change', () => { try { localStorage.setItem(key, JSON.stringify(boxes.map(x => x.checked))); } catch {} count(); });
+  });
+  count();
+  document.addEventListener('lista-promjena', count);
+});
+document.querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.checklist input[type="checkbox"]').forEach(x => { x.checked = false; x.dispatchEvent(new Event('change')); });
+}));

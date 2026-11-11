@@ -1,0 +1,97 @@
+<!--
+publish: 2026-11-11
+title: Kalkulator godišnjeg troška vlasništva automobila
+description: Izračunajte koliko vas auto stvarno stoji godišnje, mjesečno i po kilometru: gorivo, registracija, naknada za ceste, osiguranje, servis, gume i pad vrijednosti.
+category: Kupnja i prodaja
+tool: true
+readtime: 6
+-->
+<p class="lead">Gorivo je trošak koji vidite svaki tjedan, ali rijetko je najveći. Ovaj kalkulator zbraja sve što auto stoji u godini dana i pokazuje cijenu po mjesecu i po kilometru. Upišite vlastite brojke: što su točnije, to je rezultat korisniji.</p>
+
+<div class="asof"><strong>Provjereno 11. studenoga 2026.</strong> Unaprijed su upisana samo dva službena podatka: najviša cijena goriva koju je odredila Vlada (<a href="https://vlada.gov.hr/od-utorka-nize-cijene-goriva-47567/47567" rel="noopener" target="_blank">vrijedi od 10. studenoga 2026.</a>: benzin 1,61 €/l, dizel 1,85 €/l) i godišnja naknada za ceste prema obujmu motora. Sve ostalo unosite sami iz svojih računa i polica.</div>
+
+<div class="tool" id="tco">
+  <h3>Vožnja i gorivo</h3>
+  <div class="row"><label for="km">Kilometara godišnje</label><input id="km" type="number" min="0" step="500" value="12000"></div>
+  <div class="row"><label for="gor">Vrsta goriva</label><select id="gor"><option value="1.61">Benzin (1,61 €/l)</option><option value="1.85">Dizel (1,85 €/l)</option><option value="">Drugo: upisujem cijenu</option></select></div>
+  <div class="row"><label for="cij">Cijena goriva (€ po litri)<small class="muted">Na autocestama cijena nije ograničena</small></label><input id="cij" type="number" min="0" step="0.01" value="1.61"></div>
+  <div class="row"><label for="pot">Potrošnja (l/100 km)<small class="muted">Stvarna, ne tvornička</small></label><input id="pot" type="number" min="0" step="0.1" value="6.5"></div>
+  <h3>Registracija i obvezna davanja</h3>
+  <div class="row"><label for="ccm">Naknada za ceste: obujam motora<small class="muted">Osnovica 40 € × koeficijent, od 1. 1. 2026.</small></label><select id="ccm"><option value="38.4">do 1000 cm³ (38,40 €)</option><option value="79.6" selected>1001–1600 cm³ (79,60 €)</option><option value="95.6">1601–2000 cm³ (95,60 €)</option><option value="159.2">2001–2500 cm³ (159,20 €)</option><option value="254.8">iznad 2500 cm³ (254,80 €)</option><option value="38.4">električni automobil (38,40 €)</option></select></div>
+  <div class="row"><label for="teh">Tehnički pregled i ostale stavke na stanici (€)<small class="muted">Naknada za okoliš, porez na vozila, usluga: zbroj s vašeg računa</small></label><input id="teh" type="number" min="0" step="1" value="0"></div>
+  <div class="row"><label for="ao">Obvezno osiguranje (€ godišnje)</label><input id="ao" type="number" min="0" step="1" value="0"></div>
+  <div class="row"><label for="kasko">Kasko i dodatna osiguranja (€ godišnje)</label><input id="kasko" type="number" min="0" step="1" value="0"></div>
+  <h3>Održavanje</h3>
+  <div class="row"><label for="servis">Redovni servis i popravci (€ godišnje)</label><input id="servis" type="number" min="0" step="10" value="0"></div>
+  <div class="row"><label for="gume">Gume (€ za komplet)</label><input id="gume" type="number" min="0" step="10" value="0"></div>
+  <div class="row"><label for="gumeg">Koliko godina traje komplet guma</label><input id="gumeg" type="number" min="1" step="1" value="4"></div>
+  <div class="row"><label for="ost">Parkiranje, cestarine, pranje (€ godišnje)</label><input id="ost" type="number" min="0" step="10" value="0"></div>
+  <h3>Pad vrijednosti</h3>
+  <div class="row"><label for="v1">Koliko auto vrijedi danas (€)</label><input id="v1" type="number" min="0" step="100" value="0"></div>
+  <div class="row"><label for="v2">Koliko će vrijediti kad ga prodate (€)</label><input id="v2" type="number" min="0" step="100" value="0"></div>
+  <div class="row"><label for="god">Za koliko godina ga planirate prodati</label><input id="god" type="number" min="1" step="1" value="5"></div>
+  <h3>Rezultat</h3>
+  <div class="out"><span>Gorivo</span><b id="o-gor"></b></div>
+  <div class="out"><span>Registracija, naknade i osiguranje</span><b id="o-reg"></b></div>
+  <div class="out"><span>Servis, gume i ostalo</span><b id="o-odr"></b></div>
+  <div class="out"><span>Pad vrijednosti</span><b id="o-pad"></b></div>
+  <div class="out total"><span>Ukupno godišnje</span><b id="o-uk"></b></div>
+  <div class="out"><span>Mjesečno</span><b id="o-mj"></b></div>
+  <div class="out"><span>Po kilometru</span><b id="o-km"></b></div>
+  <p class="hint" id="o-hint"></p>
+  <div class="tool-actions"><button type="button" data-print>Ispiši izračun</button></div>
+</div>
+
+<h2 id="formula">Kako kalkulator računa</h2>
+<ul>
+<li><strong>Gorivo</strong> = kilometri ÷ 100 × potrošnja × cijena litre.</li>
+<li><strong>Naknada za ceste</strong> = osnovica 40,00 € × koeficijent prema obujmu motora. Za osobne automobile koeficijenti su 0,96 (do 1000 cm³ i električni), 1,99 (1001–1600), 2,39 (1601–2000), 3,98 (2001–2500) i 6,37 (iznad 2500 cm³).</li>
+<li><strong>Gume</strong> = cijena kompleta ÷ broj godina koliko traje.</li>
+<li><strong>Pad vrijednosti</strong> = (današnja vrijednost − vrijednost pri prodaji) ÷ broj godina.</li>
+<li><strong>Po kilometru</strong> = ukupni godišnji trošak ÷ godišnja kilometraža.</li>
+</ul>
+
+<h2 id="gdje-naci">Gdje naći svoje brojke</h2>
+<ul>
+<li><strong>Stvarna potrošnja:</strong> natočite do vrha, vozite, opet natočite do vrha i podijelite litre s prijeđenim kilometrima. Postupak je opisan u vodiču <a href="kako-izracunati-stvarnu-potrosnju.html">kako izračunati stvarnu potrošnju</a>.</li>
+<li><strong>Stavke na stanici za tehnički pregled:</strong> na računu s prošle registracije odvojeno su navedeni tehnički pregled, naknada za ceste, posebna naknada za okoliš i porez na cestovna motorna vozila. Popis obveznih davanja objavljuje <a href="https://www.cvh.hr/gradani/registracija/propisane-obaveze/" rel="noopener" target="_blank">Centar za vozila Hrvatske</a>. Naknadu za ceste kalkulator već računa, pa je u polje za ostale stavke nemojte upisivati drugi put.</li>
+<li><strong>Osiguranje:</strong> iznos s police. Cijene se razlikuju po osiguravatelju, snazi motora, mjestu registracije i bonusu, pa ovdje nema zadane vrijednosti.</li>
+<li><strong>Cijena goriva:</strong> Vlada najviše cijene određuje uredbom svaki tjedan i objavljuje ih u <a href="https://vlada.gov.hr/vijesti/8" rel="noopener" target="_blank">vijestima na vlada.gov.hr</a>.</li>
+<li><strong>Vrijednost auta:</strong> usporedite oglase za isti model, godište i kilometražu. Uzmite cijene po kojima se auti stvarno prodaju, a ne najviše tražene.</li>
+</ul>
+
+<h2 id="sto-pokazuje">Što rezultat obično pokaže</h2>
+<p>Kod novijih automobila najveća stavka najčešće je pad vrijednosti, iako se nikad ne plaća na blagajni. Kod starijih ga zamjenjuju popravci. Zato je korisno isti izračun napraviti za auto koji vozite i za onaj koji razmišljate kupiti: razlika u mjesečnom trošku govori više od razlike u cijeni na oglasu.</p>
+<p>Trošak po kilometru pomaže i kod odluke isplati li se drugi auto u kućanstvu. Ako se vozi malo, fiksni troškovi (registracija, osiguranje, pad vrijednosti) dijele se na mali broj kilometara i cijena po kilometru naglo raste.</p>
+
+<h2 id="granice">Što kalkulator ne uključuje</h2>
+<p>Kamate na kredit ili leasing, kazne i izvanredne štete nisu uključeni. Naknada za ceste izračunata je za osobne automobile (kategorija M1) prema pravilniku na snazi od 1. siječnja 2026.; koeficijente smo pročitali u pročišćenom tekstu pravilnika, a ne u izvornoj objavi u Narodnim novinama, pa iznos usporedite s računom sa stanice. Ostale stavke registracije ovise o vozilu i zato ih unosite sami.</p>
+
+<div class="faq">
+<h2 id="faq">Česta pitanja</h2>
+<details><summary>Zašto u kalkulatoru nema zadane cijene osiguranja?</summary><p>Zato što ne postoji jedna cijena. Premija ovisi o osiguravatelju, snazi motora, mjestu registracije, starosti vozača i bonusu. Izmišljeni prosjek dao bi pogrešan rezultat, pa upišite iznos sa svoje police.</p></details>
+<details><summary>Vrijedi li kalkulator i za električni auto?</summary><p>Da, uz jednu prilagodbu: u polje za cijenu upišite cijenu kilovatsata, a u polje za potrošnju kWh na 100 km. Detaljnija usporedba je u alatu <a href="elektricni-auto-ili-benzinac-kalkulator-isplativosti.html">električni auto ili benzinac</a>.</p></details>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var v = function (id) { var x = parseFloat($(id).value); return isFinite(x) && x > 0 ? x : 0; };
+  var eur = function (x) { return x.toLocaleString('hr-HR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; };
+  function run() {
+    var km = v('km');
+    var gorivo = km / 100 * v('pot') * v('cij');
+    var reg = v('ccm') + v('teh') + v('ao') + v('kasko');
+    var odr = v('servis') + v('gume') / Math.max(v('gumeg'), 1) + v('ost');
+    var pad = Math.max(v('v1') - v('v2'), 0) / Math.max(v('god'), 1);
+    var uk = gorivo + reg + odr + pad;
+    $('o-gor').textContent = eur(gorivo); $('o-reg').textContent = eur(reg); $('o-odr').textContent = eur(odr); $('o-pad').textContent = eur(pad);
+    $('o-uk').textContent = eur(uk); $('o-mj').textContent = eur(uk / 12); $('o-km').textContent = km ? eur(uk / km) : '–';
+    var prazno = ['teh', 'ao', 'servis', 'v1'].filter(function (id) { return !v(id); }).length;
+    $('o-hint').textContent = prazno ? 'Neka polja su još prazna, pa je stvarni trošak veći od prikazanog.' : '';
+  }
+  $('gor').addEventListener('change', function () { if (this.value) $('cij').value = this.value; run(); });
+  [].forEach.call(document.querySelectorAll('#tco input, #tco select'), function (el) { el.addEventListener('input', run); });
+  run();
+})();
+</script>

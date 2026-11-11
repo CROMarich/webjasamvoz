@@ -1,0 +1,100 @@
+<!--
+publish: 2026-11-11
+title: Električni auto ili benzinac: kalkulator točke isplativosti
+description: Nakon koliko godina i kilometara se električni automobil isplati u odnosu na benzinac ili dizel. Usporedba kućnog i javnog punjenja sa službenim cijenama struje, punionica i goriva.
+category: Električna vozila
+tool: true
+readtime: 7
+-->
+<p class="lead">Električni auto je skuplji pri kupnji, a jeftiniji po kilometru. Koliko jeftiniji, ovisi gotovo isključivo o tome gdje ga punite. Ovaj kalkulator računa trošak na 100 km za oba automobila i pokazuje nakon koliko se godina i kilometara razlika u cijeni vrati.</p>
+
+<div class="asof"><strong>Provjereno 11. studenoga 2026.</strong> Cijene struje: <a href="https://www.hep.hr/elektra/kucanstvo/tarifne-stavke-cijene/1547" rel="noopener" target="_blank">HEP Elektra</a> (tablica od 1. 11. 2025.) i <a href="https://www.hep.hr/ods/kupci/kucanstvo/tarifne-stavke-cijene/160" rel="noopener" target="_blank">HEP ODS</a> (mrežarina od 1. 1. 2026.). Javno punjenje: <a href="https://elen.hep.hr/UserDocsImages/docs/elen_Cjenik_usluge_punjenja_EV_20250401.pdf" rel="noopener" target="_blank">cjenik HEP ELEN-a</a> od 1. 4. 2025. Gorivo: <a href="https://vlada.gov.hr/od-utorka-nize-cijene-goriva-47567/47567" rel="noopener" target="_blank">najviše cijene od 10. 11. 2026.</a> Poticaj: javni poziv FZOEU-a EnU-2/26.</div>
+
+<div class="tool" id="ev">
+  <h3>Cijena automobila</h3>
+  <div class="row"><label for="ce">Cijena električnog auta (€)</label><input id="ce" type="number" min="0" step="500" value="32000"></div>
+  <div class="row"><label for="po">Poticaj FZOEU-a (€)<small class="muted">Najviše 9.000 € za auto do 35.000 €, 7.000 € do 62.500 €, a nikad više od 40 % cijene. Upišite 0 ako ga ne dobivate.</small></label><input id="po" type="number" min="0" step="500" value="0"></div>
+  <div class="row"><label for="cb">Cijena usporedivog benzinca ili dizelaša (€)</label><input id="cb" type="number" min="0" step="500" value="24000"></div>
+  <h3>Vožnja</h3>
+  <div class="row"><label for="ekm">Kilometara godišnje</label><input id="ekm" type="number" min="0" step="500" value="15000"></div>
+  <h3>Električni auto</h3>
+  <div class="row"><label for="ekwh">Potrošnja (kWh/100 km)<small class="muted">Uključite gubitke pri punjenju; zimi je viša</small></label><input id="ekwh" type="number" min="0" step="0.5" value="18"></div>
+  <div class="row"><label for="tar">Kućna tarifa</label><select id="tar"><option value="0.1013">Bijeli, noćna (NT): 0,101 €/kWh</option><option value="0.1773" selected>Plavi, jedna tarifa: 0,177 €/kWh</option><option value="0.1990">Bijeli, dnevna (VT): 0,199 €/kWh</option><option value="">Upisujem svoju cijenu</option></select></div>
+  <div class="row"><label for="ck">Cijena kućnog punjenja (€/kWh)</label><input id="ck" type="number" min="0" step="0.001" value="0.1773"></div>
+  <div class="row"><label for="jav">Javna punionica</label><select id="jav"><option value="0.35">ELEN do 22 kW, izvan autoceste: 0,35 €/kWh</option><option value="0.45" selected>ELEN 22–50 kW, izvan autoceste: 0,45 €/kWh</option><option value="0.57">ELEN 22–50 kW, na autocesti: 0,57 €/kWh</option><option value="0.78">ELEN iznad 50 kW, na autocesti: 0,78 €/kWh</option><option value="">Upisujem svoju cijenu</option></select></div>
+  <div class="row"><label for="cj">Cijena javnog punjenja (€/kWh)</label><input id="cj" type="number" min="0" step="0.01" value="0.45"></div>
+  <div class="row"><label for="ud">Udio punjenja kod kuće (%)</label><input id="ud" type="number" min="0" max="100" step="5" value="80"></div>
+  <h3>Benzinac ili dizelaš</h3>
+  <div class="row"><label for="bl">Potrošnja (l/100 km)</label><input id="bl" type="number" min="0" step="0.1" value="6.5"></div>
+  <div class="row"><label for="bc">Cijena goriva (€/l)<small class="muted">Benzin 1,61, dizel 1,85</small></label><input id="bc" type="number" min="0" step="0.01" value="1.61"></div>
+  <h3>Ostali godišnji troškovi</h3>
+  <div class="row"><label for="raz">Koliko je električni auto godišnje jeftiniji u servisu, registraciji i osiguranju (€)<small class="muted">Upišite negativan broj ako je skuplji</small></label><input id="raz" type="number" step="10" value="0"></div>
+  <h3>Rezultat</h3>
+  <div class="out"><span>Struja na 100 km</span><b id="r-e"></b></div>
+  <div class="out"><span>Gorivo na 100 km</span><b id="r-b"></b></div>
+  <div class="out"><span>Razlika u cijeni automobila nakon poticaja</span><b id="r-d"></b></div>
+  <div class="out"><span>Godišnja ušteda električnog auta</span><b id="r-u"></b></div>
+  <div class="out total"><span>Točka isplativosti</span><b id="r-t"></b></div>
+  <p class="verdict" id="r-v"></p>
+</div>
+
+<h2 id="formula">Kako kalkulator računa</h2>
+<ul>
+<li><strong>Struja na 100 km</strong> = potrošnja × (udio kod kuće × kućna cijena + udio na javnim punionicama × javna cijena).</li>
+<li><strong>Gorivo na 100 km</strong> = potrošnja × cijena litre.</li>
+<li><strong>Godišnja ušteda</strong> = (gorivo − struja) × kilometri ÷ 100 + razlika u ostalim troškovima.</li>
+<li><strong>Točka isplativosti</strong> = (cijena električnog − poticaj − cijena benzinca) ÷ godišnja ušteda.</li>
+</ul>
+
+<h2 id="cijena-struje">Odakle cijena kućnog punjenja</h2>
+<p>HEP ne objavljuje jednu cijenu „sve uključeno”, pa smo je zbrojili iz službenih tablica. Cijena u kalkulatoru sadrži energiju, mrežarinu (distribuciju i prijenos) i naknadu za obnovljive izvore, uvećano za PDV od 13 %. Mjesečne fiksne naknade nisu uključene jer ih plaćate i bez automobila.</p>
+<div class="table-wrap"><table>
+<tr><th>Tarifa</th><th>Energija</th><th>Mrežarina</th><th>Naknada OIE</th><th>Zbroj bez PDV-a</th><th>S PDV-om 13 %</th></tr>
+<tr><td>Plavi (jedna tarifa)</td><td>0,091324</td><td>0,052324</td><td>0,013239</td><td>0,156887</td><td>0,1773 €/kWh</td></tr>
+<tr><td>Bijeli, dnevna (VT)</td><td>0,097189</td><td>0,065702</td><td>0,013239</td><td>0,176130</td><td>0,1990 €/kWh</td></tr>
+<tr><td>Bijeli, noćna (NT)</td><td>0,047688</td><td>0,028689</td><td>0,013239</td><td>0,089616</td><td>0,1013 €/kWh</td></tr>
+</table></div>
+<p>Zbroj je naš izračun, a ne službena HEP-ova brojka. Tablica mrežarine ne navodi izričito je li iznos s PDV-om ili bez njega; računali smo kao da je bez. Usporedite rezultat sa svojim računom: ukupni iznos podijelite s potrošenim kilovatsatima. Noćna tarifa vrijedi od 21 do 7 sati po zimskom, odnosno od 22 do 8 sati po ljetnom računanju vremena.</p>
+<p>Prema uredbi koja vrijedi od 1. listopada 2026. do 31. ožujka 2027., cijene energije iz tablice primjenjuju se do 3.000 kWh potrošnje kućanstva u šest mjeseci, a iznad toga su više. Kućanstvo koje uz uobičajenu potrošnju puni i automobil može prijeći tu granicu, pa provjerite uvjete na stranici HEP Elektre.</p>
+
+<h2 id="javno">Zašto je udio kućnog punjenja presudan</h2>
+<p>Pomaknite udio kućnog punjenja s 80 na 20 posto i pogledajte rezultat. Na brzoj punionici na autocesti kilovatsat stoji 0,78 €, gotovo osam puta više od noćne tarife kod kuće. Uz potrošnju od 18 kWh na 100 km to je oko 14 € na 100 km, više nego što na istoj udaljenosti potroši štedljiv benzinac. Električni auto se zato najbrže isplati vozačima koji imaju vlastito parkirno mjesto s priključkom. O tome pišemo u vodiču <a href="punjenje-elektricnih-automobila-kod-kuce.html">punjenje električnih automobila kod kuće</a>.</p>
+<p>ELEN nakon besplatnog vremena naplaćuje i zauzimanje priključka: nakon 180 minuta na punionicama do 22 kW, 60 minuta na punionicama do 50 kW i 45 minuta na jačima. Cijene drugih mreža punionica nismo provjeravali, pa ih upišite sami.</p>
+
+<h2 id="granice">Što kalkulator ne uključuje</h2>
+<p>Kalkulator ne računa razliku u padu vrijednosti, kamate, trošak ugradnje kućnog punjača ni promjene cijena struje i goriva tijekom godina. Električna vozila ne plaćaju posebni porez na motorna vozila i imaju nižu godišnju naknadu za ceste (kao automobili do 1000 cm³); te razlike možete upisati u polje za ostale godišnje troškove. Uvjete poticaja provjerite alatom <a href="poticaji-fzoeu-provjera-uvjeta.html">ispunjavate li uvjete za poticaj FZOEU-a</a>.</p>
+
+<div class="faq">
+<h2 id="faq">Česta pitanja</h2>
+<details><summary>Koju potrošnju upisati za električni auto?</summary><p>Onu koju auto pokazuje na putnom računalu u vašoj vožnji, uvećanu za gubitke pri punjenju. Tvornički podatak u pravilu je niži od stvarnog, osobito zimi i na autocesti.</p></details>
+<details><summary>Što ako rezultat pokaže da se električni auto nikad ne isplati?</summary><p>To znači da je uz upisane brojke vožnja na struju skuplja ili jednako skupa kao na gorivo. Najčešći razlog je velik udio javnog brzog punjenja ili mala godišnja kilometraža.</p></details>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var v = function (id) { var x = parseFloat($(id).value); return isFinite(x) ? x : 0; };
+  var eur = function (x) { return x.toLocaleString('hr-HR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; };
+  var num = function (x, d) { return x.toLocaleString('hr-HR', { maximumFractionDigits: d }); };
+  function run() {
+    var dom = Math.min(Math.max(v('ud'), 0), 100) / 100;
+    var e100 = v('ekwh') * (dom * v('ck') + (1 - dom) * v('cj'));
+    var b100 = v('bl') * v('bc');
+    var razlika = v('ce') - v('po') - v('cb');
+    var usteda = (b100 - e100) * v('ekm') / 100 + v('raz');
+    $('r-e').textContent = eur(e100); $('r-b').textContent = eur(b100); $('r-d').textContent = eur(razlika); $('r-u').textContent = eur(usteda);
+    var t = $('r-t'), w = $('r-v');
+    if (razlika <= 0) { t.textContent = 'odmah'; w.textContent = 'Električni auto nakon poticaja nije skuplji od benzinca, pa se isplati od prvog dana ako mu je i vožnja jeftinija.'; }
+    else if (usteda <= 0) { t.textContent = 'nikad'; w.textContent = 'Uz ove brojke električni auto nije jeftiniji u vožnji, pa se razlika u cijeni ne vraća. Provjerite udio kućnog punjenja i cijenu javnih punionica.'; }
+    else {
+      var god = razlika / usteda;
+      t.textContent = num(god, 1) + ' god. / ' + num(Math.round(god * v('ekm') / 1000) * 1000, 0) + ' km';
+      w.textContent = god <= 8 ? 'Razlika u cijeni vraća se unutar uobičajenog razdoblja u kojem vozači zadrže automobil.' : 'Razlika se vraća tek nakon više od osam godina. U tom razdoblju na računicu utječu i pad vrijednosti i stanje baterije.';
+    }
+  }
+  $('tar').addEventListener('change', function () { if (this.value) $('ck').value = this.value; run(); });
+  $('jav').addEventListener('change', function () { if (this.value) $('cj').value = this.value; run(); });
+  [].forEach.call(document.querySelectorAll('#ev input, #ev select'), function (el) { el.addEventListener('input', run); });
+  run();
+})();
+</script>

@@ -1,0 +1,106 @@
+<!--
+publish: 2026-11-11
+title: Prijepis vozila: kontrolna lista dokumenata i redoslijed koraka po scenarijima
+description: Što vam treba za prijepis auta kad kupujete od privatne osobe, od tvrtke ili vozilo nasljeđujete. Lista za ispis, rokovi i kalkulator upravne pristojbe.
+category: Uvoz i dokumenti
+tool: true
+readtime: 6
+-->
+<p class="lead">Prijepis vozila obavlja se na stanici za tehnički pregled, a rok je 15 dana od kupnje. Odaberite svoj slučaj i dobit ćete listu dokumenata i koraka koju možete označavati na mobitelu ili ispisati i ponijeti sa sobom.</p>
+
+<div class="asof"><strong>Provjereno 11. studenoga 2026.</strong> Popis dokumenata je sa stranice <a href="https://www.cvh.hr/gradani/registracija/promjena-vlasnistva/" rel="noopener" target="_blank">Centra za vozila Hrvatske o promjeni vlasništva</a>, a pravila o upravnoj pristojbi sa stranica <a href="https://porezna-uprava.gov.hr/hr/kupac-u-tuzemstvu-rabljenog-motornog-vozila/4468" rel="noopener" target="_blank">Porezne uprave</a>. Rok i kazna su iz članka 250. Zakona o sigurnosti prometa na cestama.</div>
+
+<div class="tool no-print">
+  <div class="row"><label for="sc">Vaš slučaj</label><select id="sc"><option value="f">Kupujem od privatne osobe</option><option value="p">Kupujem od tvrtke ili kao tvrtka</option><option value="n">Nasljeđujem vozilo</option></select></div>
+  <p class="hint">Označeno: <strong data-count></strong>. Oznake ostaju spremljene na ovom uređaju.</p>
+  <div class="tool-actions"><button type="button" data-print>Ispiši listu</button><button type="button" class="ghost" data-clear>Poništi oznake</button></div>
+</div>
+
+<h2 id="prije">Prije potpisa ugovora</h2>
+<ul class="checklist">
+<li><label><input type="checkbox"><span>Podaci u prometnoj dozvoli odgovaraju vozilu: broj šasije (VIN), marka, tip, boja</span></label></li>
+<li><label><input type="checkbox"><span>Prodavatelj je osoba upisana kao vlasnik u prometnoj dozvoli (usporedite s osobnom iskaznicom)</span></label></li>
+<li data-s="f p"><label><input type="checkbox"><span>Ugovor o kupoprodaji sadrži podatke obiju strana, podatke o vozilu, cijenu, datum i potpise</span></label></li>
+<li data-s="f"><label><input type="checkbox"><span>Potpis prodavatelja na ugovoru nije potrebno ovjeravati kod javnog bilježnika</span></label></li>
+<li data-s="p"><label><input type="checkbox"><span>Na računu tvrtke piše je li obračunat PDV ili se primjenjuje oporezivanje marže (tada nema upravne pristojbe)</span></label></li>
+<li data-s="n"><label><input type="checkbox"><span>Imate pravomoćno rješenje o nasljeđivanju u kojem je vozilo navedeno</span></label></li>
+<li><label><input type="checkbox"><span>Provjerili ste da je vozilo registrirano i do kada vrijedi tehnički pregled</span></label></li>
+</ul>
+
+<h2 id="dokumenti">Što nosite na stanicu za tehnički pregled</h2>
+<ul class="checklist">
+<li data-s="f p"><label><input type="checkbox"><span>Dokaz o vlasništvu: ugovor o kupoprodaji ili račun</span></label></li>
+<li data-s="n"><label><input type="checkbox"><span>Dokaz o vlasništvu: pravomoćno rješenje o nasljeđivanju</span></label></li>
+<li><label><input type="checkbox"><span>Prometnu dozvolu, i knjižicu vozila ako je izdana</span></label></li>
+<li><label><input type="checkbox"><span>Dokaz o tehničkoj ispravnosti (važeći tehnički pregled)</span></label></li>
+<li><label><input type="checkbox"><span>Osobnu iskaznicu ili putovnicu novog vlasnika</span></label></li>
+<li><label><input type="checkbox"><span>Policu obveznog osiguranja na ime novog vlasnika, u pisanom obliku</span></label></li>
+<li><label><input type="checkbox"><span>Dokaz da su plaćene propisane obveze (stanica obračunava ono što nedostaje)</span></label></li>
+<li data-s="p"><label><input type="checkbox"><span>Ovlaštenje ili punomoć tvrtke za osobu koja obavlja registraciju</span></label></li>
+<li data-s="f"><label><input type="checkbox"><span>Novac ili karticu za upravnu pristojbu: stanica je obračunava i može se platiti na licu mjesta</span></label></li>
+</ul>
+
+<h2 id="redoslijed">Redoslijed koraka</h2>
+<ul class="checklist">
+<li data-s="f p"><label><input type="checkbox"><span>1. Potpišite ugovor i preuzmite vozilo, ključeve i dokumente</span></label></li>
+<li data-s="n"><label><input type="checkbox"><span>1. Pričekajte pravomoćnost rješenja o nasljeđivanju</span></label></li>
+<li><label><input type="checkbox"><span>2. Ugovorite obvezno osiguranje na svoje ime</span></label></li>
+<li><label><input type="checkbox"><span>3. U roku od 15 dana od stjecanja otiđite na stanicu za tehnički pregled</span></label></li>
+<li data-s="f"><label><input type="checkbox"><span>4. Platite upravnu pristojbu koju obračuna stanica</span></label></li>
+<li><label><input type="checkbox"><span>5. Preuzmite prometnu dozvolu na svoje ime i provjerite upisane podatke</span></label></li>
+<li data-s="f p"><label><input type="checkbox"><span>6. Prodavatelju javite da je prijepis obavljen (njemu je to dokaz da više ne odgovara za vozilo)</span></label></li>
+</ul>
+
+<h2 id="pristojba">Kalkulator upravne pristojbe</h2>
+<p>Pristojbu na stjecanje rabljenog motornog vozila obračunava stanica za tehnički pregled. Računa se tako da se snaga motora u kilovatima pomnoži s iznosom koji ovisi o starosti vozila.</p>
+<div class="tool" id="pr">
+  <div class="row"><label for="kw">Snaga motora (kW)<small class="muted">Piše u prometnoj dozvoli, polje P.2</small></label><input id="kw" type="number" min="0" step="1" value="77"></div>
+  <div class="row"><label for="gp">Godina proizvodnje</label><input id="gp" type="number" min="1990" max="2026" step="1" value="2015"></div>
+  <div class="out total"><span>Upravna pristojba</span><b id="p-o"></b></div>
+  <p class="hint" id="p-n"></p>
+</div>
+<div class="table-wrap"><table>
+<tr><th>Starost (godina)</th><th>do 1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8–10</th><th>11–14</th><th>15–18</th><th>19–20</th><th>21–30</th></tr>
+<tr><td>Automobili, € po kW</td><td>6,64</td><td>5,97</td><td>5,31</td><td>4,65</td><td>3,98</td><td>3,32</td><td>2,65</td><td>1,99</td><td>1,33</td><td>0,66</td><td>0,40</td><td>0,13</td></tr>
+</table></div>
+<p>Starost je tekuća godina umanjena za godinu proizvodnje, a vozilo iz tekuće godine računa se kao staro jednu godinu. Za motocikle se pristojba računa po kubičnom centimetru obujma motora, prema zasebnoj tablici Porezne uprave.</p>
+
+<h2 id="kada-ne">Kada se pristojba ne plaća</h2>
+<ul>
+<li>kad je na isporuku vozila obračunat PDV ili se primjenjuje posebni postupak oporezivanja marže (kupnja od trgovca),</li>
+<li>za vozila na isključivo električni pogon i vozila s emisijom CO₂ od 0 g/km,</li>
+<li>za vozila starija od 30 godina,</li>
+<li>kod nasljeđivanja, koje se prema zakonu ne smatra stjecanjem,</li>
+<li>kod darovanja unutar uže obitelji,</li>
+<li>kad je izračunati iznos do 1,99 eura.</li>
+</ul>
+<p>Uvjete i iznimke objavljuje <a href="https://porezna-uprava.gov.hr/hr/stjecanje-rablje-nih-motornih-vozila/4589" rel="noopener" target="_blank">Porezna uprava</a>. Podrobnije o pristojbi pišemo u tekstu <a href="upravna-pristojba-na-stjecanje-rabljenih-motornih-vozila.html">upravna pristojba na stjecanje rabljenih motornih vozila</a>.</p>
+
+<h2 id="rokovi">Rokovi i kazne</h2>
+<p>Novi vlasnik dužan je u roku od 15 dana od stjecanja registrirati vozilo na svoje ime ili ga odjaviti (čl. 250. st. 3. Zakona o sigurnosti prometa na cestama). Kazna za vlasnika koji to ne učini iznosi 90 eura. Ako prijepis obavljate na stanici izvan svog registracijskog područja, postupak može potrajati do 30 dana od zahtjeva.</p>
+<p>Je li kod nasljeđivanja potrebno platiti porez na nasljedstvo, ovisi o srodstvu s ostaviteljem; to pitanje nismo provjeravali, pa se obratite Poreznoj upravi. Cijeli postupak s primjerima opisan je u vodiču <a href="prijenos-vlasnistva-prijepis-vozila.html">prijenos vlasništva vozila</a>.</p>
+
+<script>
+(function () {
+  var sc = document.getElementById('sc');
+  function show() {
+    [].forEach.call(document.querySelectorAll('.checklist li'), function (li) {
+      var s = li.getAttribute('data-s'); li.hidden = !!s && s.split(' ').indexOf(sc.value) < 0;
+    });
+    document.dispatchEvent(new Event('lista-promjena'));
+  }
+  sc.addEventListener('change', show); show();
+  window.addEventListener('load', show);
+  var $ = function (id) { return document.getElementById(id); };
+  var T = [[1, 6.64], [2, 5.97], [3, 5.31], [4, 4.65], [5, 3.98], [6, 3.32], [7, 2.65], [10, 1.99], [14, 1.33], [18, 0.66], [20, 0.40], [30, 0.13]];
+  function calc() {
+    var kw = parseFloat($('kw').value) || 0, star = Math.max(new Date().getFullYear() - (parseFloat($('gp').value) || 0), 1), stopa = 0;
+    for (var i = 0; i < T.length; i++) if (star <= T[i][0]) { stopa = T[i][1]; break; }
+    var iznos = kw * stopa;
+    if (star > 30) { $('p-o').textContent = '0,00 €'; $('p-n').textContent = 'Vozila starija od 30 godina ne plaćaju pristojbu.'; return; }
+    $('p-o').textContent = (iznos <= 1.99 ? 0 : iznos).toLocaleString('hr-HR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    $('p-n').textContent = 'Starost ' + star + ' god.: ' + kw + ' kW × ' + stopa.toLocaleString('hr-HR', { minimumFractionDigits: 2 }) + ' €. Konačan iznos obračunava stanica za tehnički pregled.';
+  }
+  $('kw').addEventListener('input', calc); $('gp').addEventListener('input', calc); calc();
+})();
+</script>

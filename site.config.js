@@ -19,7 +19,7 @@ module.exports = {
     oib: '34383862260',
     editor: 'Matija Mar',
   },
-  email: 'kontakt@jasamvozac.hr',
+  email: 'kontakt@jasamvozac.com.hr',
   founded: 2026,
 
   // Autori. Članak bira autora poljem "author: <ključ>" u metapodacima; bez njega se koristi defaultAuthor.

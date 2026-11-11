@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: read
+  actions: write   # samo za posao "raspored" niže
   pages: write
   id-token: write
 
@@ -37,6 +38,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
+  # GitHub sam isključi dnevni raspored ako u repozitoriju 60 dana nema izmjena.
+  # Ponovno uključivanje ovog workflowa poništava to brojanje, pa članci nastavljaju izlaziti svaki dan.
+  raspored:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/objava.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   deploy:
     needs: build

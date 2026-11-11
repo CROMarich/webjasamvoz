@@ -1,0 +1,116 @@
+<!--
+publish: 2026-11-11
+title: Kalkulator cestarine po ruti i kategoriji vozila, s ENC-om i bez
+description: Koliko stoji cestarina od Zagreba do Splita, Zadra, Rijeke, Osijeka ili Goričana za svaku kategoriju vozila, koliko štedi ENC i isplati li se stara cesta.
+category: Vožnja
+tool: true
+readtime: 6
+-->
+<p class="lead">Odaberite rutu, kategoriju vozila i način plaćanja. Kalkulator pokazuje cijenu cestarine u jednom smjeru i povratno, uštedu s ENC-om te uspoređuje ukupni trošak puta autocestom i starom cestom.</p>
+
+<div class="asof"><strong>Provjereno 11. studenoga 2026.</strong> Cijene su prepisane iz <a href="https://www.hac.hr/hr/cestarina/cjenik" rel="noopener" target="_blank">cjenika Hrvatskih autocesta</a> (na stranicama cjenika stoji da se primjenjuje od 1. siječnja 2023.) i iz <a href="https://azm.hr/cestarine/" rel="noopener" target="_blank">cjenika Autoceste Zagreb–Macelj</a>. Popusti za ENC su iz <a href="https://www.hac.hr/hr/cestarina/cesta-pitanja" rel="noopener" target="_blank">HAC-ovih čestih pitanja</a>. Sve cijene uključuju PDV.</div>
+
+<div class="tool" id="ces">
+  <div class="row"><label for="ruta">Ruta</label><select id="ruta"></select></div>
+  <div class="row"><label for="kat">Kategorija vozila</label><select id="kat"><option value="0">IA: motocikl</option><option value="1" selected>I: osobni automobil do 1,90 m visine</option><option value="2">II: kombi, kamper ili auto s prikolicom</option><option value="3">III: preko 3,5 t, dvije ili tri osovine</option><option value="4">IV: preko 3,5 t, četiri i više osovina</option></select></div>
+  <div class="row"><label for="enc">Plaćanje</label><select id="enc"><option value="0">Gotovina ili kartica</option><option value="0.2174">ENC: popust 21,74 %</option><option value="0.3348">ENC sezonski (1. 11. – 31. 3.): popust 33,48 %</option></select></div>
+  <div class="row"><label for="pov">Smjer</label><select id="pov"><option value="1">Jedan smjer</option><option value="2">Povratno</option></select></div>
+  <div class="out"><span>Cestarina bez popusta</span><b id="c-puna"></b></div>
+  <div class="out"><span>Ušteda s ENC-om</span><b id="c-ust"></b></div>
+  <div class="out total"><span>Cestarina</span><b id="c-uk"></b></div>
+  <p class="hint" id="c-nap"></p>
+  <h3>Autocesta ili stara cesta</h3>
+  <div class="row"><label for="kma">Udaljenost autocestom (km)<small class="muted">Očitajte na HAK-ovoj karti ili u navigaciji</small></label><input id="kma" type="number" min="0" step="1" placeholder="npr. 380"></div>
+  <div class="row"><label for="kms">Udaljenost starom cestom (km)</label><input id="kms" type="number" min="0" step="1" placeholder="npr. 365"></div>
+  <div class="row"><label for="pa">Potrošnja na autocesti (l/100 km)</label><input id="pa" type="number" min="0" step="0.1" value="7"></div>
+  <div class="row"><label for="ps">Potrošnja na staroj cesti (l/100 km)</label><input id="ps" type="number" min="0" step="0.1" value="6"></div>
+  <div class="row"><label for="cg">Cijena goriva (€/l)<small class="muted">Na autocestama cijena nije ograničena</small></label><input id="cg" type="number" min="0" step="0.01" value="1.61"></div>
+  <div class="out"><span>Autocestom: gorivo i cestarina</span><b id="c-a"></b></div>
+  <div class="out"><span>Starom cestom: gorivo</span><b id="c-s"></b></div>
+  <p class="verdict" id="c-v">Upišite obje udaljenosti da biste vidjeli usporedbu.</p>
+</div>
+
+<h2 id="cjenik">Cijene po rutama i kategorijama</h2>
+<p>Nazivi ruta odgovaraju nazivima naplatnih postaja u cjeniku. Postaja „Zagreb” na autocesti A1 je naplatna postaja Lučko, „Zagreb istok” na A3 je Ivanja Reka, a na A4 se cestarina prema Varaždinu i Goričanu naplaćuje od postaje Sveta Helena.</p>
+<div class="table-wrap"><table class="data" id="cjen">
+<thead><tr><th>Ruta</th><th>Autocesta</th><th>IA</th><th>I</th><th>II</th><th>III</th><th>IV</th></tr></thead>
+<tbody>
+<tr><td>Zagreb – Karlovac</td><td>A1</td><td>1,70</td><td>2,80</td><td>5,00</td><td>6,10</td><td>10,60</td></tr>
+<tr><td>Zagreb – Rijeka (Grobnik)</td><td>A1, A6</td><td>6,10</td><td>10,10</td><td>18,50</td><td>22,50</td><td>39,40</td></tr>
+<tr><td>Zagreb – Zadar centar</td><td>A1</td><td>10,80</td><td>17,60</td><td>28,20</td><td>37,00</td><td>57,30</td></tr>
+<tr><td>Zagreb – Zadar istok</td><td>A1</td><td>11,00</td><td>18,20</td><td>29,20</td><td>38,30</td><td>59,10</td></tr>
+<tr><td>Zagreb – Šibenik</td><td>A1</td><td>13,40</td><td>22,10</td><td>35,30</td><td>46,50</td><td>71,10</td></tr>
+<tr><td>Zagreb – Split</td><td>A1</td><td>15,80</td><td>26,40</td><td>41,40</td><td>55,20</td><td>83,70</td></tr>
+<tr><td>Zagreb – Šestanovac</td><td>A1</td><td>17,50</td><td>29,00</td><td>45,20</td><td>60,50</td><td>91,50</td></tr>
+<tr><td>Zagreb – Vrgorac</td><td>A1</td><td>19,50</td><td>32,60</td><td>50,60</td><td>67,60</td><td>102,30</td></tr>
+<tr><td>Zagreb – Karamatići (za Ploče i Dubrovnik)</td><td>A1</td><td>20,20</td><td>33,70</td><td>52,40</td><td>70,00</td><td>105,70</td></tr>
+<tr><td>Zagreb – Čarapine</td><td>A1, A10</td><td>20,20</td><td>33,80</td><td>52,50</td><td>70,30</td><td>106,10</td></tr>
+<tr><td>Split – Karamatići</td><td>A1</td><td>4,30</td><td>7,30</td><td>10,90</td><td>14,80</td><td>22,00</td></tr>
+<tr><td>Split – Čarapine</td><td>A1, A10</td><td>4,30</td><td>7,40</td><td>11,00</td><td>15,10</td><td>22,40</td></tr>
+<tr><td>Zagreb istok – Slavonski Brod zapad</td><td>A3</td><td>7,20</td><td>11,90</td><td>17,90</td><td>24,50</td><td>36,10</td></tr>
+<tr><td>Zagreb istok – Slavonski Brod istok</td><td>A3</td><td>7,60</td><td>12,70</td><td>19,00</td><td>26,00</td><td>38,30</td></tr>
+<tr><td>Zagreb istok – Svilaj</td><td>A3, A5</td><td>8,60</td><td>14,30</td><td>21,50</td><td>29,20</td><td>43,10</td></tr>
+<tr><td>Zagreb istok – Osijek</td><td>A3, A5</td><td>10,60</td><td>17,70</td><td>27,00</td><td>36,50</td><td>53,80</td></tr>
+<tr><td>Zagreb istok – Lipovac</td><td>A3</td><td>11,20</td><td>18,60</td><td>28,20</td><td>38,30</td><td>56,20</td></tr>
+<tr><td>Sveta Helena – Varaždin</td><td>A4</td><td>2,40</td><td>4,10</td><td>6,10</td><td>8,30</td><td>12,20</td></tr>
+<tr><td>Sveta Helena – Čakovec</td><td>A4</td><td>3,00</td><td>5,20</td><td>7,70</td><td>10,60</td><td>15,50</td></tr>
+<tr><td>Sveta Helena – Goričan</td><td>A4</td><td>3,70</td><td>6,40</td><td>9,50</td><td>13,00</td><td>19,10</td></tr>
+<tr data-azm="1"><td>Zaprešić – Trakošćan (Autocesta Zagreb–Macelj)</td><td>A2</td><td>4,00</td><td>6,70</td><td>10,00</td><td>15,40</td><td>30,10</td></tr>
+</tbody></table></div>
+
+<h2 id="kategorije">Kategorije vozila</h2>
+<ul>
+<li><strong>IA:</strong> motocikli, motorni tricikli i četverocikli.</li>
+<li><strong>I:</strong> motorna vozila s dvije osovine, visine do 1,90 m. Tu spada većina osobnih automobila.</li>
+<li><strong>II:</strong> vozila s dvije osovine viša od 1,90 m i najveće dopuštene mase do 3.500 kg, te vozila skupina I i IA s priključnim vozilom. Auto s kamp-prikolicom ili prikolicom za čamac plaća drugu kategoriju.</li>
+<li><strong>III:</strong> vozila s dvije ili tri osovine i najvećom dopuštenom masom većom od 3.500 kg.</li>
+<li><strong>IV:</strong> vozila s četiri i više osovina i najvećom dopuštenom masom većom od 3.500 kg.</li>
+</ul>
+<p>Točne definicije, uključujući kombinacije s prikolicom, objavljuje HAC uz cjenik.</p>
+
+<h2 id="enc">Koliko štedi ENC</h2>
+<p>Prema HAC-u, ENC uređaj stoji 15 eura i donosi popust od 21,74 posto tijekom cijele godine. Paket „ENC sezonski” daje popust od 33,48 posto od 1. studenoga do 31. ožujka uz propisanu najmanju nadoplatu, a izvan tog razdoblja vrijedi redovnih 21,74 posto. Na ruti Zagreb–Split za osobni automobil to je 5,74 eura uštede u jednom smjeru, pa se uređaj isplati već nakon tri vožnje.</p>
+<p>Za skupine III i IV uz naknadno plaćanje postoje dodatni popusti prema Euro normi, koje kalkulator ne računa. HAC-ov ENC popust ne vrijedi na autocesti Zagreb–Macelj. Taj koncesionar ima vlastitu karticu s popustom od 25 posto za skupine I i II, pa je za tu rutu izbor ENC-a u kalkulatoru isključen.</p>
+
+<h2 id="stara-cesta">Kada se isplati stara cesta</h2>
+<p>Usporedba u kalkulatoru računa samo novac: gorivo i cestarinu. Stara cesta gotovo uvijek ispadne jeftinija jer nema cestarine, a potrošnja je pri nižim brzinama manja. Ono što kalkulator ne može izračunati je vrijeme i sigurnost. Autocesta je najsigurnija vrsta ceste, a vožnja kroz naselja i preko prijevoja traje znatno dulje i umara. Razliku u eurima zato podijelite s razlikom u satima vožnje i sami procijenite vrijedi li vam toliko.</p>
+
+<h2 id="crolibertas">Što se mijenja s novim sustavom naplate</h2>
+<p>Hrvatska uvodi sustav naplate bez zaustavljanja pod nazivom Crolibertas, koji će obuhvatiti autoceste svih koncesionara. Prema <a href="https://crolibertas.hr/o-sustavu-crolibertas/" rel="noopener" target="_blank">službenom opisu sustava</a>, laka vozila će cestarinu plaćati putem ENC-a ili očitanjem registarske oznake, a za teška vozila ENC će biti obavezan. HAC je 29. listopada 2026. objavio da je sustav u fazi testiranja i da vozači zasad ne moraju ništa poduzimati. Službeni datum početka do dana provjere nije objavljen na stranicama HAC-a ni sustava; u medijima se navodi 1. ožujka 2027. Kad novi cjenik bude objavljen, ažurirat ćemo ovu stranicu.</p>
+
+<h2 id="granice">Što kalkulator ne pokriva</h2>
+<p>Cijene za Istarski ipsilon i tunel Učku (koncesionar Bina-Istra) nismo uvrstili jer ih nismo mogli pročitati na službenoj stranici koncesionara u obliku koji se može provjeriti. Za ljetno sezonsko poskupljenje u 2026. nismo našli službenu objavu, pa ga kalkulator ne računa. Most Krk se ne naplaćuje od lipnja 2020. Za rute koje nisu na popisu koristite <a href="https://www.hac.hr/hr/cestarina/cjenik" rel="noopener" target="_blank">HAC-ov cjenik po ulaznoj postaji</a> ili <a href="https://www.hak.hr/info/cestarine/" rel="noopener" target="_blank">HAK-ov pregled cestarina</a>.</p>
+
+<div class="faq">
+<h2 id="faq">Česta pitanja</h2>
+<details><summary>Plaća li se cestarina do Dubrovnika?</summary><p>Autocesta A1 završava prije Dubrovnika. Zadnje naplatne postaje u cjeniku su Karamatići i Čarapine, a ostatak puta vozi se državnom cestom na kojoj nema cestarine.</p></details>
+<details><summary>U koju kategoriju spada kamper?</summary><p>Kamper s dvije osovine, viši od 1,90 m i najveće dopuštene mase do 3.500 kg spada u II. kategoriju. Teži kamperi spadaju u III. kategoriju.</p></details>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var eur = function (x) { return x.toLocaleString('hr-HR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; };
+  var rows = [].slice.call(document.querySelectorAll('#cjen tbody tr')).map(function (r) {
+    var c = r.children;
+    return { name: c[0].textContent, azm: r.hasAttribute('data-azm'), p: [2, 3, 4, 5, 6].map(function (i) { return parseFloat(c[i].textContent.replace(',', '.')); }) };
+  });
+  var ruta = $('ruta');
+  rows.forEach(function (r, i) { var o = document.createElement('option'); o.value = i; o.textContent = r.name; if (r.name === 'Zagreb – Split') o.selected = true; ruta.appendChild(o); });
+  var v = function (id) { var x = parseFloat($(id).value); return isFinite(x) && x > 0 ? x : 0; };
+  function run() {
+    var r = rows[+ruta.value], kat = +$('kat').value, smjer = +$('pov').value;
+    $('enc').disabled = r.azm; if (r.azm) $('enc').value = '0';
+    var puna = r.p[kat] * smjer, pop = parseFloat($('enc').value) || 0, uk = puna * (1 - pop);
+    $('c-puna').textContent = eur(puna); $('c-ust').textContent = eur(puna - uk); $('c-uk').textContent = eur(uk);
+    $('c-nap').textContent = r.azm ? 'Na ovoj dionici ne vrijedi HAC-ov ENC popust.' : (kat > 2 && pop ? 'Za skupine III i IV postoje dodatni popusti prema Euro normi koji ovdje nisu uračunati.' : '');
+    var kma = v('kma') * smjer, kms = v('kms') * smjer;
+    if (!kma || !kms) { $('c-a').textContent = '–'; $('c-s').textContent = '–'; $('c-v').textContent = 'Upišite obje udaljenosti da biste vidjeli usporedbu.'; return; }
+    var a = kma / 100 * v('pa') * v('cg') + uk, s = kms / 100 * v('ps') * v('cg');
+    $('c-a').textContent = eur(a); $('c-s').textContent = eur(s);
+    $('c-v').textContent = a > s ? 'Stara cesta je jeftinija za ' + eur(a - s) + '. Usporedite to s razlikom u trajanju vožnje.' : 'Autocesta je jeftinija ili jednako skupa (razlika ' + eur(s - a) + ').';
+  }
+  [].forEach.call(document.querySelectorAll('#ces input, #ces select'), function (el) { el.addEventListener('input', run); });
+  run();
+})();
+</script>

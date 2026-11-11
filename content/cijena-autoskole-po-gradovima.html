@@ -1,0 +1,93 @@
+<!--
+publish: 2026-11-11
+title: Cijena autoškole po gradovima: tablica javnih cjenika i kalkulator ukupnog troška
+description: Koliko stoji B kategorija u Zagrebu, Splitu, Rijeci i Osijeku prema javno objavljenim cjenicima autoškola, plus HAK-ove naknade za ispite i izračun ukupnog troška do vozačke dozvole.
+category: Autoškola
+tool: true
+readtime: 6
+-->
+<p class="lead">Cijena koju autoškola istakne nije ukupan trošak vozačke dozvole. Uz nju se plaćaju ispiti u HAK-u, tečaj prve pomoći, liječnički pregled, izdavanje dozvole i gotovo uvijek pokoji dodatni sat. Ovdje su cjenici deset autoškola iz četiri grada kako su ih same objavile te kalkulator koji sve zbraja.</p>
+
+<div class="asof"><strong>Cijene prikupljene 11. studenoga 2026.</strong> s internetskih stranica autoškola; poveznica na cjenik je uz svaku. Autoškole mijenjaju cijene i akcije bez najave, pa prije upisa provjerite cjenik na stranici škole. Popis nije potpun ni reprezentativan: uvrštene su škole čiji smo cjenik mogli pročitati na njihovoj stranici. Redoslijed nije preporuka.</div>
+
+<h2 id="tablica">Cjenici autoškola za B kategoriju</h2>
+<div class="table-wrap"><table id="skole">
+<thead><tr><th>Grad</th><th>Autoškola</th><th>Objavljena cijena</th><th>Napomena iz cjenika</th></tr></thead>
+<tbody>
+<tr><td>Zagreb</td><td><a href="https://korektnost.hr/cjenik/" rel="nofollow noopener" target="_blank">Korektnost</a></td><td data-c="1340">1.340 €</td><td>Propisi 150 €, vožnja 1.155 €, ispitni sat 35 €; dodatni sat 33 €</td></tr>
+<tr><td>Zagreb</td><td><a href="https://aksiget.hr/autoskola/cjenik/" rel="nofollow noopener" target="_blank">AK Siget</a></td><td data-c="1455">1.455 €</td><td>Akcijska cijena, vrijedi od 7. 7. 2025.; ispitni sat 40 €</td></tr>
+<tr><td>Zagreb</td><td><a href="https://www.autoskola-sport.hr/cjenik/" rel="nofollow noopener" target="_blank">Autoškola Sport</a></td><td data-c="1500">1.500 €</td><td>Dopunski sat 35 €</td></tr>
+<tr><td>Split</td><td><a href="https://autoskola-classic-r.hr/cjenik/" rel="nofollow noopener" target="_blank">Classic-R</a></td><td data-c="1249">1.249 €</td><td>S PDV-om</td></tr>
+<tr><td>Split</td><td><a href="https://instruktor.hr/b/" rel="nofollow noopener" target="_blank">Instruktor</a></td><td data-c="1400">1.400 €</td><td>Sat vožnje 29 €, ispitni sat 70 €, dodatni sat 28 € (od 18. 2. 2026.)</td></tr>
+<tr><td>Rijeka</td><td><a href="https://autoskolamadcar.com/cjenik/" rel="nofollow noopener" target="_blank">MadCar</a></td><td data-c="1520">1.520 €</td><td>Bez HAK-ovih naknada, liječničkog, ispitnog sata i prve pomoći</td></tr>
+<tr><td>Rijeka</td><td><a href="https://www.autoskolaformula.hr/cijene-polaganja-vozackog-ispita/" rel="nofollow noopener" target="_blank">Formula</a></td><td data-c="1620">1.620 €</td><td>Jednokratno; na rate 1.701 €; sat vožnje 40 € (od 2. 5. 2025.)</td></tr>
+<tr><td>Rijeka</td><td><a href="https://autoskola-car-ri.hr/autoskola-car-cjenik/" rel="nofollow noopener" target="_blank">Car</a></td><td data-c="1700">1.700 €</td><td>Dodatni sat oko 37 €</td></tr>
+<tr><td>Osijek</td><td><a href="https://autoskolamagnet.hr/" rel="nofollow noopener" target="_blank">Magnet</a></td><td data-c="1610">1.610 €</td><td>Cijena na dan 10. 9. 2026.</td></tr>
+<tr><td>Osijek</td><td><a href="https://www.autoskola-pilot.hr/" rel="nofollow noopener" target="_blank">Pilot</a></td><td data-c="1611">1.611 €</td><td>Jednokratno; na rate 1.790 €</td></tr>
+</tbody></table></div>
+<p>Među ovih deset cjenika najniža objavljena cijena je 1.249, a najviša 1.700 eura. Cjenici nisu izravno usporedivi: neke škole u cijenu uključuju ispitni sat, a neke ne, a razlikuju se i cijene plaćanja na rate. Zato pri usporedbi tražite pisani odgovor na pitanje što je sve uključeno.</p>
+
+<h2 id="kalkulator">Kalkulator ukupnog troška</h2>
+<div class="tool" id="as">
+  <div class="row"><label for="sk">Autoškola</label><select id="sk"><option value="">Upisujem cijenu sam</option></select></div>
+  <div class="row"><label for="cs">Cijena autoškole (€)</label><input id="cs" type="number" min="0" step="10" value="1500"></div>
+  <div class="row"><label for="isp">Ispitni sat, ako nije u cijeni (€)<small class="muted">Autoškoli plaćate vozilo i instruktora na ispitu</small></label><input id="isp" type="number" min="0" step="1" value="0"></div>
+  <div class="row"><label for="dod">Broj dodatnih sati vožnje</label><input id="dod" type="number" min="0" step="1" value="5"></div>
+  <div class="row"><label for="cds">Cijena dodatnog sata (€)</label><input id="cds" type="number" min="0" step="1" value="35"></div>
+  <div class="row"><label for="pp">Tečaj prve pomoći (€)<small class="muted">Cijenu određuje organizator; pitajte u autoškoli</small></label><input id="pp" type="number" min="0" step="1" value="0"></div>
+  <div class="row"><label for="lij">Liječnički pregled (€)<small class="muted">Cijenu određuje ordinacija medicine rada</small></label><input id="lij" type="number" min="0" step="1" value="0"></div>
+  <div class="row"><label for="pon">Koliko ispita očekujete ponavljati<small class="muted">Svaki izlazak na ispit iz vožnje plaća se HAK-u ponovno</small></label><input id="pon" type="number" min="0" step="1" value="0"></div>
+  <div class="row"><label for="dz">Izdavanje vozačke dozvole</label><select id="dz"><option value="20.04">Redovni postupak: 20,04 €</option><option value="24.02">Redovni s dostavom: 24,02 €</option><option value="26.54">Ubrzani: 26,54 €</option><option value="59.73">Žurni: 59,73 €</option></select></div>
+  <div class="out"><span>Autoškola, ispitni i dodatni sati</span><b id="a-s"></b></div>
+  <div class="out"><span>HAK: tri ispita (66,69 €) i ponavljanja</span><b id="a-h"></b></div>
+  <div class="out"><span>Prva pomoć, liječnički i dozvola</span><b id="a-o"></b></div>
+  <div class="out total"><span>Ukupno do vozačke dozvole</span><b id="a-u"></b></div>
+  <p class="hint">Ponavljanje ispita u kalkulatoru se računa po cijeni ispita iz upravljanja vozilom (31,35 €) i jednom ispitnom satu. Zaseban iznos za ponavljanje nismo našli u HAK-ovu cjeniku.</p>
+</div>
+
+<h2 id="naknade">Naknade koje su jednake u cijeloj Hrvatskoj</h2>
+<div class="table-wrap"><table>
+<tr><th>Stavka</th><th>Iznos s PDV-om</th><th>Kome se plaća</th></tr>
+<tr><td>Ispit iz prometnih propisa i sigurnosnih pravila</td><td>19,58 €</td><td>HAK</td></tr>
+<tr><td>Ispit iz pružanja prve pomoći</td><td>15,76 €</td><td>HAK</td></tr>
+<tr><td>Ispit iz upravljanja vozilom, B kategorija</td><td>31,35 €</td><td>HAK</td></tr>
+<tr><td>Vozačka dozvola, redovni postupak</td><td>20,04 €</td><td>MUP</td></tr>
+<tr><td>Vozačka dozvola, ubrzani postupak</td><td>26,54 €</td><td>MUP</td></tr>
+<tr><td>Vozačka dozvola, žurni postupak</td><td>59,73 €</td><td>MUP</td></tr>
+</table></div>
+<p>Naknade za ispite objavljuje <a href="https://www.hak.hr/vozacki-ispiti/" rel="noopener" target="_blank">HAK</a>, a cijenu izdavanja dozvole <a href="https://mup.gov.hr/gradjani-281562/moji-dokumenti-281563/vozacka-dozvola-332/izdavanje-vozacke-dozvole-prva-vozacka-dozvola-i-novopolozena-kategorija/116236" rel="noopener" target="_blank">MUP</a>. Svaki se ispit plaća zasebno.</p>
+
+<h2 id="sati">Koliko sati je obvezno</h2>
+<p>Za B kategoriju propisano je najmanje 30 sati nastave iz prometnih propisa i sigurnosnih pravila, 9 sati prve pomoći i 35 sati upravljanja vozilom. Kandidat koji već ima položenu kategoriju A, A1, A2, AM, F ili G sluša 4 sata propisa i vozi 30 sati. Autoškola se može upisati sa 17 godina i 6 mjeseci, a ispit iz vožnje polaže se s navršenih 18. Fond sati objavljuje <a href="https://www.hak.hr/autoskole/osposobljavanje-po-kategorijama-vozila/b" rel="noopener" target="_blank">HAK</a> prema Pravilniku o osposobljavanju kandidata za vozače.</p>
+
+<h2 id="pitanja">Što pitati prije upisa</h2>
+<ul>
+<li>Je li ispitni sat uključen u cijenu i koliko stoji ako nije?</li>
+<li>Koliko stoji dodatni sat vožnje i koliko ih kandidati u prosjeku uzmu?</li>
+<li>Koliko je skuplje plaćanje na rate od jednokratnog?</li>
+<li>Koliko se čeka na početak vožnje nakon položenih propisa?</li>
+<li>Vraća li škola novac za neodvožene sate ako odustanete ili se prebacite?</li>
+</ul>
+<p>Više o tome kako procijeniti autoškolu pročitajte u vodičima <a href="cijena-autoskole.html">cijena autoškole</a> i <a href="kako-izabrati-autoskolu.html">kako izabrati autoškolu</a>.</p>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var v = function (id) { var x = parseFloat($(id).value); return isFinite(x) && x > 0 ? x : 0; };
+  var eur = function (x) { return x.toLocaleString('hr-HR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; };
+  [].forEach.call(document.querySelectorAll('#skole tbody tr'), function (r) {
+    var o = document.createElement('option');
+    o.value = r.children[2].getAttribute('data-c'); o.textContent = r.children[0].textContent + ': ' + r.children[1].textContent + ' (' + r.children[2].textContent + ')';
+    $('sk').appendChild(o);
+  });
+  function run() {
+    var skola = v('cs') + v('isp') + v('dod') * v('cds') + v('pon') * v('isp');
+    var hak = 66.69 + v('pon') * 31.35;
+    var ost = v('pp') + v('lij') + v('dz');
+    $('a-s').textContent = eur(skola); $('a-h').textContent = eur(hak); $('a-o').textContent = eur(ost); $('a-u').textContent = eur(skola + hak + ost);
+  }
+  $('sk').addEventListener('change', function () { if (this.value) $('cs').value = this.value; run(); });
+  [].forEach.call(document.querySelectorAll('#as input, #as select'), function (el) { el.addEventListener('input', run); });
+  run();
+})();
+</script>

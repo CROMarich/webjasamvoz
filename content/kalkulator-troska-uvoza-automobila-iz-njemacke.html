@@ -1,0 +1,118 @@
+<!--
+publish: 2026-11-11
+title: Kalkulator ukupnog troška uvoza automobila iz Njemačke
+description: Zbrojite sve troškove uvoza rabljenog auta iz Njemačke: PPMV, PDV, upravnu pristojbu, naknadu za otpadna vozila, tehnički pregled i registraciju, uz poveznicu na službeni izvor svake stavke.
+category: Uvoz i dokumenti
+tool: true
+readtime: 8
+-->
+<p class="lead">Cijena na njemačkom oglasu je tek početak računice. Do hrvatskih tablica plaćaju se još porez, pristojbe, naknade, pregledi i put. Ovaj kalkulator sve stavke slaže redom kojim dolaze i zbraja ih za vaš konkretan automobil. Službene iznose smo upisali unaprijed, a ono što ovisi o vozilu unosite sami.</p>
+
+<div class="asof"><strong>Provjereno 11. studenoga 2026.</strong> Uz svaku stavku u objašnjenju ispod kalkulatora stoji izvor. Posebni porez (PPMV) kalkulator ne računa sam: iznos očitajte u <a href="https://carina.gov.hr/propisi-i-sporazumi/trosarinsko-postupanje/dodatne-informacije-o-trosarinama-i-posebnim-porezima/posebni-porez-na-motorna-vozila-3650/informativni-kalkulator-za-izracun-ppmv-a/4838" rel="noopener" target="_blank">informativnom kalkulatoru Carinske uprave</a> i upišite ga ovdje.</div>
+
+<div class="tool" id="uv">
+  <h3>1. Kupnja i put</h3>
+  <div class="row"><label for="cv">Cijena vozila (€)</label><input id="cv" type="number" min="0" step="100" value="12000"></div>
+  <div class="row"><label for="put">Put, izvozne tablice i osiguranje za put (€)<small class="muted">Vaš trošak odlaska, njemačkih tablica i goriva ili prijevoza na labudici</small></label><input id="put" type="number" min="0" step="10" value="0"></div>
+  <h3>2. Porezi</h3>
+  <div class="row"><label for="novo">Je li vozilo „novo prijevozno sredstvo”?<small class="muted">Isporučeno do 6 mjeseci od prve uporabe ili s manje od 6.000 km</small></label><select id="novo"><option value="0">Ne, rabljeno je</option><option value="1">Da: plaća se PDV 25 % u Hrvatskoj</option></select></div>
+  <div class="row"><label for="ppmv">PPMV iz kalkulatora Carinske uprave (€)<small class="muted">Električna vozila i vozila s 0 g/km CO₂: upišite 0</small></label><input id="ppmv" type="number" min="0" step="10" value="0"></div>
+  <div class="row"><label for="prod">Od koga kupujete?</label><select id="prod"><option value="1">Od privatne osobe: plaća se upravna pristojba</option><option value="0">Od trgovca s PDV-om ili maržom: bez pristojbe</option></select></div>
+  <div class="row"><label for="kw">Snaga motora (kW)</label><input id="kw" type="number" min="0" step="1" value="85"></div>
+  <div class="row"><label for="gp">Godina proizvodnje</label><input id="gp" type="number" min="1990" max="2026" step="1" value="2018"></div>
+  <div class="row"><label for="el">Pogon</label><select id="el"><option value="0">Benzin, dizel, plin ili hibrid</option><option value="1">Isključivo električni</option></select></div>
+  <h3>3. Naknade i pregledi</h3>
+  <div class="row"><label for="kg">Masa praznog vozila (kg)<small class="muted">Naknada za gospodarenje otpadnim vozilima: 0,08 € po kilogramu</small></label><input id="kg" type="number" min="0" step="10" value="1350"></div>
+  <div class="row"><label for="hom">Utvrđivanje sukladnosti vozila, tzv. homologacija (€)<small class="muted">CVH ne objavljuje iznos na stranici; pitajte na ispitnom mjestu</small></label><input id="hom" type="number" min="0" step="1" value="0"></div>
+  <div class="row"><label for="eko">Motor</label><select id="eko"><option value="15.25">Benzinski s katalizatorom (eko test 15,25 € + PDV)</option><option value="15.71">Dizelski (eko test 15,71 € + PDV)</option><option value="0">Električni (bez eko testa)</option></select></div>
+  <h3>4. Registracija</h3>
+  <div class="row"><label for="ccm">Obujam motora: godišnja naknada za ceste</label><select id="ccm"><option value="38.4">do 1000 cm³ (38,40 €)</option><option value="79.6">1001–1600 cm³ (79,60 €)</option><option value="95.6" selected>1601–2000 cm³ (95,60 €)</option><option value="159.2">2001–2500 cm³ (159,20 €)</option><option value="254.8">iznad 2500 cm³ (254,80 €)</option><option value="38.4">električni automobil (38,40 €)</option></select></div>
+  <div class="row"><label for="ao">Obvezno osiguranje (€)<small class="muted">Iz ponude osiguravatelja</small></label><input id="ao" type="number" min="0" step="1" value="0"></div>
+  <div class="row"><label for="ost">Tablice, naknada za okoliš, porez na vozila i ostalo (€)<small class="muted">Stavke koje ovise o vozilu; stanica ih obračunava pri registraciji</small></label><input id="ost" type="number" min="0" step="1" value="0"></div>
+  <h3>Rezultat</h3>
+  <div class="out"><span>Vozilo i put</span><b id="u-1"></b></div>
+  <div class="out"><span>PDV</span><b id="u-pdv"></b></div>
+  <div class="out"><span>PPMV</span><b id="u-ppmv"></b></div>
+  <div class="out"><span>Upravna pristojba <small class="muted" id="u-prn"></small></span><b id="u-pr"></b></div>
+  <div class="out"><span>Naknada za otpadna vozila</span><b id="u-ot"></b></div>
+  <div class="out"><span>Homologacija, tehnički pregled i usluge stanice</span><b id="u-stp"></b></div>
+  <div class="out"><span>Naknada za ceste, osiguranje i ostalo</span><b id="u-reg"></b></div>
+  <div class="out total"><span>Ukupno do hrvatskih tablica</span><b id="u-uk"></b></div>
+  <div class="out"><span>Od toga iznad cijene vozila</span><b id="u-pov"></b></div>
+  <p class="hint" id="u-h"></p>
+  <div class="tool-actions"><button type="button" data-print>Ispiši izračun</button></div>
+</div>
+
+<h2 id="stavke">Što je uračunato i odakle je podatak</h2>
+<div class="table-wrap"><table>
+<tr><th>Stavka</th><th>Iznos ili pravilo</th><th>Izvor</th></tr>
+<tr><td>PDV</td><td>25 % samo za „novo prijevozno sredstvo”; za rabljeno vozilo građanin ne plaća hrvatski PDV</td><td><a href="https://gov.hr/hr/porezne-obveze-pri-kupnji-rabljenih-vozila-iz-drugih-drzava-clanica-eu/492" rel="noopener" target="_blank">gov.hr</a></td></tr>
+<tr><td>PPMV</td><td>Prema emisiji CO₂, vrsti goriva i vrijednosti; za rabljena vozila plaća se ostatak poreza</td><td><a href="https://carina.gov.hr/pristup-informacijama/propisi-i-sporazumi/trosarinsko-postupanje/dodatne-informacije-o-trosarinama-i-posebnim-porezima/posebni-porez-na-motorna-vozila-3650/3650" rel="noopener" target="_blank">Carinska uprava</a></td></tr>
+<tr><td>Upravna pristojba na stjecanje rabljenog vozila</td><td>Snaga u kW × iznos prema starosti (tablica niže)</td><td><a href="https://porezna-uprava.gov.hr/hr/stjecanje-rablje-nih-motornih-vozila/4589" rel="noopener" target="_blank">Porezna uprava</a></td></tr>
+<tr><td>Naknada za gospodarenje otpadnim vozilima</td><td>0,08 € po kilogramu mase vozila</td><td><a href="https://www.gov.hr/hr/otpadna-vozila/1330" rel="noopener" target="_blank">gov.hr</a></td></tr>
+<tr><td>Utvrđivanje sukladnosti</td><td>Obvezno prije obračuna PPMV-a i prve registracije; iznos nije objavljen</td><td><a href="https://www.cvh.hr/gradani/homologacija/utvrdivanje-sukladnosti-pojedinacnog-vozila/" rel="noopener" target="_blank">CVH</a></td></tr>
+<tr><td>Redovni tehnički pregled osobnog automobila</td><td>23,36 € + PDV = 29,20 €</td><td rowspan="3"><a href="https://narodne-novine.nn.hr/clanci/sluzbeni/2022_12_155_2459.html" rel="noopener" target="_blank">Odluka u NN 155/22</a>, izmjena NN 105/24</td></tr>
+<tr><td>Eko test</td><td>Benzin s katalizatorom 15,25 € + PDV; dizel 15,71 € + PDV</td></tr>
+<tr><td>Provjera dokumentacije, nova prometna dozvola, izdavanje pločica</td><td>7,06 + 7,92 + 2,64 € + PDV = 22,03 €</td></tr>
+<tr><td>Godišnja naknada za ceste</td><td>40,00 € × koeficijent prema obujmu motora</td><td>Pravilnik, izmjena NN 155/25</td></tr>
+</table></div>
+<p>Iznose usluga stanice za tehnički pregled pročitali smo u pročišćenom tekstu odluke; u propisu su navedeni bez PDV-a, pa im kalkulator dodaje 25 posto. Cijenu samih registarskih pločica i obrazaca te posebnu naknadu za okoliš i porez na cestovna motorna vozila nismo mogli potvrditi u obliku jednog iznosa, jer ovise o vozilu. Zato su u polju koje ispunjavate sami. Popis svih obveza pri registraciji objavljuje <a href="https://www.cvh.hr/gradani/registracija/propisane-obaveze/" rel="noopener" target="_blank">CVH</a>.</p>
+
+<h2 id="pristojba">Upravna pristojba prema starosti vozila</h2>
+<p>Starost se računa kao tekuća godina umanjena za godinu proizvodnje; vozilo proizvedeno u tekućoj godini računa se kao staro jednu godinu. Pristojba se ne plaća za električna vozila, vozila starija od 30 godina, kad je na kupnju obračunat PDV ili se primjenjuje posebni postupak oporezivanja marže te kad je izračunati iznos do 1,99 eura.</p>
+<div class="table-wrap"><table>
+<tr><th>Starost (godina)</th><th>do 1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8–10</th><th>11–14</th><th>15–18</th><th>19–20</th><th>21–30</th></tr>
+<tr><td>€ po kW</td><td>6,64</td><td>5,97</td><td>5,31</td><td>4,65</td><td>3,98</td><td>3,32</td><td>2,65</td><td>1,99</td><td>1,33</td><td>0,66</td><td>0,40</td><td>0,13</td></tr>
+</table></div>
+
+<h2 id="redoslijed">Redoslijed postupka</h2>
+<ol>
+<li><strong>Kupnja i izvozne tablice.</strong> Njemačke izvozne tablice (Ausfuhrkennzeichen) izdaju se za trajni odvoz vozila u inozemstvo i vrijede koliko i pripadajuće osiguranje. Kratkotrajne tablice (Kurzzeitkennzeichen) namijenjene su vožnji unutar Njemačke.</li>
+<li><strong>Utvrđivanje sukladnosti vozila</strong> na ovlaštenom ispitnom mjestu CVH-a ili HAK-a. Bez potvrde nema obračuna poreza ni tehničkog pregleda za prvu registraciju.</li>
+<li><strong>Prijava PPMV-a</strong> u roku od 15 dana od unosa vozila u Hrvatsku. Građani je podnose kroz sustav e-Građani; upute su na <a href="https://carina.gov.hr/propisi-i-sporazumi/trosarinsko-postupanje/dodatne-informacije-o-trosarinama-i-posebnim-porezima/posebni-porez-na-motorna-vozila-3650/e-prijava-za-obracun-posebnog-poreza-na-motorna-vozila/4297" rel="noopener" target="_blank">stranici Carinske uprave</a>. Porez se plaća u roku od 15 dana od dostave obračuna.</li>
+<li><strong>Naknada za gospodarenje otpadnim vozilima.</strong> Dokaz o uplati uvjet je prve registracije.</li>
+<li><strong>Tehnički pregled i prva registracija</strong> na stanici za tehnički pregled. Uz ostale dokumente prilažu se oba dijela njemačke prometne dozvole. Popis dokumenata objavljuje <a href="https://www.cvh.hr/gradani/registracija/prva-registracija/" rel="noopener" target="_blank">CVH</a>.</li>
+</ol>
+<p>Cijeli postupak, s primjerima i čestim pogreškama, opisan je u vodiču <a href="uvoz-rabljenog-automobila-iz-eu-postupak-i-troskovi.html">uvoz rabljenog automobila iz EU</a>, a porez u tekstu <a href="ppmv.html">PPMV: što je i kako se izračunava</a>.</p>
+
+<h2 id="zasto-ppmv">Zašto kalkulator ne računa PPMV</h2>
+<p>PPMV ovisi o emisiji CO₂, vrsti goriva i vrijednosti koju Carinska uprava utvrđuje prema vlastitim podacima, a ne prema cijeni s računa ili oglasa. Izračun s pojednostavljenom formulom mogao bi pogriješiti za više stotina eura, a upravo je to stavka zbog koje kupci najčešće pogrešno procijene isplativost uvoza. Službeni informativni kalkulator daje pouzdaniji iznos, pa ga koristite prije nego što platite prodavatelju.</p>
+
+<div class="faq">
+<h2 id="faq">Česta pitanja</h2>
+<details><summary>Plaćam li i PPMV i upravnu pristojbu?</summary><p>Kod kupnje rabljenog vozila od privatne osobe u drugoj državi članici, prema objašnjenju na portalu gov.hr, plaćaju se i posebni porez i upravna pristojba. Kad vozilo kupujete od trgovca koji primjenjuje posebni postupak oporezivanja marže, pristojba se ne plaća.</p></details>
+<details><summary>Što ako nemam podatak o emisiji CO₂?</summary><p>Prema zakonu se bez dokaza o emisiji uzima vrijednost od 401 g/km, što daje znatno viši porez. Zato prije kupnje tražite potvrdu o sukladnosti (COC) ili podatak iz njemačke prometne dozvole.</p></details>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var v = function (id) { var x = parseFloat($(id).value); return isFinite(x) && x > 0 ? x : 0; };
+  var eur = function (x) { return x.toLocaleString('hr-HR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; };
+  var T = [[1, 6.64], [2, 5.97], [3, 5.31], [4, 4.65], [5, 3.98], [6, 3.32], [7, 2.65], [10, 1.99], [14, 1.33], [18, 0.66], [20, 0.40], [30, 0.13]];
+  function run() {
+    var cijena = v('cv'), novo = $('novo').value === '1', el = $('el').value === '1';
+    var pdv = novo ? cijena * 0.25 : 0;
+    var star = Math.max(new Date().getFullYear() - v('gp'), 1), stopa = 0, nap = '';
+    for (var i = 0; i < T.length; i++) if (star <= T[i][0]) { stopa = T[i][1]; break; }
+    var pr = v('kw') * stopa;
+    if (novo) { pr = 0; nap = '(novo vozilo: plaća se PDV)'; }
+    else if ($('prod').value === '0') { pr = 0; nap = '(kupnja s PDV-om ili maržom)'; }
+    else if (el) { pr = 0; nap = '(električno vozilo)'; }
+    else if (star > 30) { pr = 0; nap = '(starije od 30 godina)'; }
+    else if (pr <= 1.99) { pr = 0; }
+    else nap = '(' + v('kw') + ' kW × ' + stopa.toLocaleString('hr-HR') + ' €, starost ' + star + ' god.)';
+    var otpad = v('kg') * 0.08;
+    var stp = v('hom') + (23.36 + v('eko') + 7.06 + 7.92 + 2.64) * 1.25;
+    var reg = v('ccm') + v('ao') + v('ost');
+    var prvo = cijena + v('put'), uk = prvo + pdv + v('ppmv') + pr + otpad + stp + reg;
+    $('u-1').textContent = eur(prvo); $('u-pdv').textContent = eur(pdv); $('u-ppmv').textContent = eur(v('ppmv')); $('u-pr').textContent = eur(pr); $('u-prn').textContent = nap;
+    $('u-ot').textContent = eur(otpad); $('u-stp').textContent = eur(stp); $('u-reg').textContent = eur(reg); $('u-uk').textContent = eur(uk); $('u-pov').textContent = eur(uk - cijena);
+    var fali = [];
+    if (!v('ppmv') && !el) fali.push('PPMV'); if (!v('hom')) fali.push('homologacija'); if (!v('ao')) fali.push('osiguranje'); if (!v('ost')) fali.push('tablice i ostale naknade');
+    $('u-h').textContent = fali.length ? 'Još nije upisano: ' + fali.join(', ') + '. Stvarni trošak bit će veći od prikazanog.' : '';
+  }
+  [].forEach.call(document.querySelectorAll('#uv input, #uv select'), function (el) { el.addEventListener('input', run); });
+  run();
+})();
+</script>

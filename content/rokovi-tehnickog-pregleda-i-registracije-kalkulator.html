@@ -1,0 +1,87 @@
+<!--
+publish: 2026-11-11
+title: Rokovi tehničkog pregleda i registracije: kalkulator i podsjetnik za kalendar
+description: Kada novi auto prvi put ide na tehnički pregled, koliko dana imate do isteka registracije i kolika je kazna nakon isteka. Izračun iz vaših datuma i podsjetnik koji možete spremiti u kalendar.
+category: Uvoz i dokumenti
+tool: true
+readtime: 5
+-->
+<p class="lead">Rok registracije piše u prometnoj dozvoli, ali ga većina vozača primijeti tek kad je prekasno. Ovaj alat iz vaših datuma računa kada je prvi tehnički pregled novog vozila, koliko je dana ostalo do isteka registracije i od kojeg dana prijeti viša kazna. Rok možete spremiti u kalendar na mobitelu.</p>
+
+<div class="asof"><strong>Provjereno 11. studenoga 2026.</strong> Rokovi su iz članka 256., a kazne iz članka 238. <a href="https://www.zakon.hr/z/78/zakon-o-sigurnosti-prometa-na-cestama" rel="noopener" target="_blank">Zakona o sigurnosti prometa na cestama</a> (pročišćeni tekst zaključno s NN 145/24) te sa stranica <a href="https://www.cvh.hr/gradani/tehnicki-pregled/vrste-tehnickog-pregleda/" rel="noopener" target="_blank">Centra za vozila Hrvatske</a>.</div>
+
+<h2 id="novo">Novo vozilo: kada je prvi tehnički pregled</h2>
+<div class="tool" id="t1">
+  <div class="row"><label for="d1">Datum prve registracije<small class="muted">Polje B u prometnoj dozvoli</small></label><input id="d1" type="date"></div>
+  <div class="row"><label for="vr">Vrsta vozila</label><select id="vr"><option value="24,12">Osobni automobil, motocikl i ostala nova vozila</option><option value="12,12">Taksi, hitna pomoć, vozilo preko 3.500 kg ili s više od 8 sjedala</option><option value="36,36">Laka prikolica</option></select></div>
+  <div class="out"><span>Prvi redovni tehnički pregled najkasnije</span><b id="t1-a">–</b></div>
+  <div class="out"><span>Nakon toga</span><b id="t1-b">–</b></div>
+  <p class="hint">Tehnički pregled vrijedi do zadnjeg dana mjeseca u kojem istječe rok.</p>
+</div>
+
+<h2 id="istek">Vozilo u prometu: koliko je ostalo do isteka</h2>
+<div class="tool" id="t2">
+  <div class="row"><label for="d2">Datum do kojeg vrijedi registracija<small class="muted">Prepišite iz prometne dozvole</small></label><input id="d2" type="date"></div>
+  <div class="out total"><span>Do isteka</span><b id="t2-a">–</b></div>
+  <div class="out"><span>Kazna 90 € ako vozite od</span><b id="t2-b">–</b></div>
+  <div class="out"><span>Kazna 260 € i isključenje vozila iz prometa od</span><b id="t2-c">–</b></div>
+  <p class="verdict" id="t2-v">Upišite datum iz prometne dozvole.</p>
+  <div class="tool-actions"><button type="button" id="ics">Spremi podsjetnik u kalendar</button></div>
+  <p class="hint">Podsjetnik se preuzima kao datoteka koju otvarate kalendarom na mobitelu ili računalu. Postavljen je 14 dana prije isteka. Datume ne šaljemo nikamo: izračun se radi u vašem pregledniku.</p>
+</div>
+
+<h2 id="pravila">Pravila ukratko</h2>
+<div class="table-wrap"><table>
+<tr><th>Vozilo</th><th>Prvi pregled</th><th>Zatim</th></tr>
+<tr><td>Novo vozilo (osobni automobil i ostala)</td><td>u mjesecu u kojem istječu 24 mjeseca od prve registracije</td><td>svakih 12 mjeseci</td></tr>
+<tr><td>Taksi, hitna pomoć, vozila preko 3.500 kg, vozila s više od 8 sjedala</td><td>nakon 12 mjeseci</td><td>svakih 12 mjeseci</td></tr>
+<tr><td>Laka prikolica</td><td>nakon 36 mjeseci</td><td>svakih 36 mjeseci</td></tr>
+</table></div>
+<p>Vozila kojima se obavlja djelatnost, primjerice rent-a-car vozila, vozila autoškola, taksiji i autobusi, uz redovni imaju i preventivne tehničke preglede: svakih šest mjeseci kad su stara od šest do deset godina i svaka tri mjeseca kad su starija od deset godina.</p>
+
+<h2 id="nakon-isteka">Što ako registracija istekne</h2>
+<p>Zakon ne predviđa razdoblje u kojem se s isteklom registracijom smije voziti bez kazne. Ako je registracija istekla do 15 dana, kazna je 90 eura (čl. 238. st. 8.). Ako je istekla više od 15 dana ili vozilo uopće nije registrirano, kazna je 260 eura, a vozilo se isključuje iz prometa (čl. 238. st. 7.). Vlasnik koji registraciju ne produži u roku od 15 dana od isteka dužan je vozilo odjaviti (čl. 250. st. 2.).</p>
+<p>Ako vozilo ne prođe tehnički pregled, ponovljeni pregled unutar 15 dana se ne naplaćuje, a ponovljeni eko test stoji polovicu cijene. To je dobar razlog da na pregled ne idete zadnji dan: ostavite si vremena za popravak.</p>
+
+<h2 id="nepoznato">Što nismo mogli potvrditi</h2>
+<p>U propisima nismo našli odredbu o tome koliko se najranije prije isteka može obaviti tehnički pregled, a da se rok ne skrati, pa to pitajte na svojoj stanici. Posebna pravila za starodobna vozila (oldtimere) također nismo potvrdili. Što sve treba za produljenje registracije i koliko stoji, opisano je u vodiču <a href="registracija-i-tehnicki-pregled-vozila.html">registracija i tehnički pregled vozila</a>, a kazne za ostale prekršaje u <a href="prometne-kazne-tablica.html">tablici prometnih kazni</a>.</p>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var M = ['siječnja', 'veljače', 'ožujka', 'travnja', 'svibnja', 'lipnja', 'srpnja', 'kolovoza', 'rujna', 'listopada', 'studenoga', 'prosinca'];
+  var fmt = function (d) { return d.getDate() + '. ' + M[d.getMonth()] + ' ' + d.getFullYear() + '.'; };
+  var parse = function (s) { var p = s.split('-'); return p.length === 3 ? new Date(+p[0], +p[1] - 1, +p[2]) : null; };
+  function novo() {
+    var d = parse($('d1').value), r = $('vr').value.split(',');
+    if (!d || isNaN(d)) { $('t1-a').textContent = '–'; $('t1-b').textContent = '–'; return; }
+    var kraj = new Date(d.getFullYear(), d.getMonth() + (+r[0]) + 1, 0);
+    $('t1-a').textContent = fmt(kraj); $('t1-b').textContent = 'svakih ' + r[1] + ' mjeseci';
+  }
+  var istek = null;
+  function reg() {
+    istek = parse($('d2').value);
+    if (!istek || isNaN(istek)) { $('t2-a').textContent = '–'; $('t2-b').textContent = '–'; $('t2-c').textContent = '–'; $('t2-v').textContent = 'Upišite datum iz prometne dozvole.'; return; }
+    var danas = new Date(); danas.setHours(0, 0, 0, 0);
+    var dana = Math.round((istek - danas) / 864e5);
+    var d1 = new Date(istek); d1.setDate(d1.getDate() + 1);
+    var d16 = new Date(istek); d16.setDate(d16.getDate() + 16);
+    $('t2-a').textContent = dana >= 0 ? dana + ' dana' : 'isteklo prije ' + (-dana) + ' dana';
+    $('t2-b').textContent = fmt(d1); $('t2-c').textContent = fmt(d16);
+    $('t2-v').textContent = dana > 30 ? 'Imate dovoljno vremena. Spremite podsjetnik da ne zaboravite.' : dana >= 0 ? 'Rok je blizu. Dogovorite termin na stanici i provjerite vrijedi li vam osiguranje do novog roka.' : dana >= -15 ? 'Registracija je istekla. Za vožnju prijeti kazna od 90 eura; produžite je prije nego što prođe 15 dana.' : 'Prošlo je više od 15 dana od isteka. Vozilo se ne smije koristiti u prometu, a kazna je 260 eura.';
+  }
+  $('d1').addEventListener('input', novo); $('vr').addEventListener('change', novo); $('d2').addEventListener('input', reg);
+  $('ics').addEventListener('click', function () {
+    if (!istek || isNaN(istek)) { $('t2-v').textContent = 'Najprije upišite datum do kojeg vrijedi registracija.'; return; }
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    var ymd = function (d) { return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()); };
+    var kraj = new Date(istek); kraj.setDate(kraj.getDate() + 1);
+    var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//JaSamVozac//Rokovi//HR', 'BEGIN:VEVENT', 'UID:reg-' + ymd(istek) + '@jasamvozac.com.hr', 'DTSTAMP:' + ymd(new Date()) + 'T000000Z',
+      'DTSTART;VALUE=DATE:' + ymd(istek), 'DTEND;VALUE=DATE:' + ymd(kraj), 'SUMMARY:Istek registracije vozila', 'DESCRIPTION:Tehnički pregled i produljenje registracije. Ponesite prometnu dozvolu i policu osiguranja.',
+      'BEGIN:VALARM', 'TRIGGER:-P14D', 'ACTION:DISPLAY', 'DESCRIPTION:Registracija vozila istječe za 14 dana', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'registracija-vozila.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+})();
+</script>
