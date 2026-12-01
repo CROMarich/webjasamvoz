@@ -64,6 +64,9 @@ function parse(file) {
     authorSlug: meta.author || SITE.defaultAuthor,
     news: meta.category === 'Vijesti',
     tool: meta.tool === 'true',
+    // "hidden: true": stranica ostaje na svojoj adresi (stare poveznice rade), ali ima noindex, nema oglasa
+    // i ne pojavljuje se na naslovnici, u rubrikama, kartici weba, pretrazi ni u drugim člancima.
+    hidden: meta.hidden === 'true',
     // Vijest nastala prema starijoj objavi drugog medija: datum izvora prikazujemo uz članak.
     srcDate: meta.publish && meta.date && meta.date < meta.publish ? day(meta.date) : null,
     words: strip(body).split(' ').length,
@@ -74,7 +77,8 @@ function parse(file) {
 function cleanBody(body) {
   return body.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]\s?/gu, '')
     // Primjeri u vodičima su ilustrativni, pa ih tako i označavamo.
-    .replace(/(<h[23][^>]*>)Primjer iz prakse(<\/h[23]>)/g, '$1Ilustrativan primjer$2');
+    .replace(/(<h[23][^>]*>)(\d+\.\s*)?Primjer iz prakse(<\/h[23]>)/g, '$1$2Ilustrativan primjer$3')
+    .replace(/(<h[23][^>]*>)(\d+\.\s*)?Primjeri iz prakse(<\/h[23]>)/g, '$1$2Ilustrativni primjeri$3');
 }
 
 // Sadržaj se uvijek generira iz h2 naslova, pa ne može zaostati za tekstom.
@@ -94,19 +98,24 @@ function withToc(body, wantToc) {
 
 const allPosts = fs.readdirSync(CONTENT).filter(f => f.endsWith('.html')).map(f => parse(path.join(CONTENT, f)));
 const NOW = new Date();
-const posts = allPosts.filter(p => p.date <= NOW);
+const published = allPosts.filter(p => p.date <= NOW);
+const posts = published.filter(p => !p.hidden);
+const hiddenPosts = published.filter(p => p.hidden);
+const rendered = [...posts, ...hiddenPosts];
 const scheduled = allPosts.filter(p => p.date > NOW).sort((a, b) => a.date - b.date);
-// Poveznica na članak koji još nije objavljen postaje običan tekst dok taj članak ne izađe.
-const pending = new Set(scheduled.map(p => p.slug));
-for (const p of posts) p.body = p.body.replace(/<a href="([\w-]+)\.html">([\s\S]*?)<\/a>/g, (m, slug, text) => pending.has(slug) ? text : m);
+// Poveznica na članak koji nije javno objavljen (zakazan, skriven ili arhiviran) postaje običan tekst.
+const visible = new Set(posts.map(p => p.slug));
+for (const p of rendered) p.body = p.body.replace(/<a href="([\w-]+)\.html">([\s\S]*?)<\/a>/g, (m, slug, text) => visible.has(slug) ? m : text);
 posts.sort((a, b) => b.date - a.date || a.title.localeCompare(b.title, 'hr'));
+// Rubrike bez ijednog javnog članka ne prikazujemo u izbornicima.
+const activeCats = CATEGORIES.filter(c => posts.some(p => p.category === c.name));
 // Članci bez vlastite fotografije dobivaju generiranu ilustraciju.
 const IMG = path.join(ROOT, 'images', 'ilustracije');
 fs.mkdirSync(IMG, { recursive: true });
 const OG = path.join(ROOT, 'images', 'og');
 fs.mkdirSync(OG, { recursive: true });
 for (const d of [IMG, OG]) for (const f of fs.readdirSync(d)) fs.rmSync(path.join(d, f));
-for (const p of posts.filter(p => !p.image)) {
+for (const p of rendered.filter(p => !p.image)) {
   fs.writeFileSync(path.join(IMG, `${p.slug}.svg`), illustrate(p, cat(p.category).color));
   p.image = `images/ilustracije/${p.slug}.svg`;
   p.imageAlt = `Ilustracija: ${p.title}`;
@@ -117,7 +126,7 @@ for (const p of posts.filter(p => !p.image)) {
   }
 }
 // Obavezna vanjska poveznica: članak bez poveznice u tekstu i bez izvora dobiva službene stranice prema temi.
-for (const p of posts) {
+for (const p of rendered) {
   const has = /href="https?:\/\//.test(p.body) || !!p.srcUrl;
   p.refs = has ? [] : linksFor(p);
   if (!has && !p.refs.length) throw new Error(`Članak nema nijednu vanjsku poveznicu: ${p.slug}`);
@@ -139,8 +148,8 @@ function adSlot(kind) {
 const logo = `<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="16" cy="16" r="3.2" fill="currentColor"/><path d="M4 15h9M19 15h9M16 19v9" stroke="currentColor" stroke-width="3"/></svg>`;
 
 function header(p) {
-  const main = CATEGORIES.filter(c => !c.more);
-  const more = CATEGORIES.filter(c => c.more);
+  const main = activeCats.filter(c => !c.more);
+  const more = activeCats.filter(c => c.more);
   const today = new Date();
   return `<div class="topbar"><div class="container">
     <span>${fmtDate(today)}</span>
@@ -167,15 +176,15 @@ function footer(p) {
     <div class="footer-grid">
       <div><a href="${p}index.html" class="logo">${logo}<span>JaSam<b>Vozač</b></span></a>
         <p>${SITE.tagline}. Pišemo o autoškoli, propisima, održavanju, kupnji vozila i električnoj mobilnosti.</p></div>
-      <div><h4>Rubrike</h4>${CATEGORIES.slice(0, 5).map(c => `<a href="${p}${catUrl(c.name)}">${c.name}</a>`).join('')}</div>
-      <div><h4>Još</h4>${CATEGORIES.slice(5).map(c => `<a href="${p}${catUrl(c.name)}">${c.name}</a>`).join('')}<a href="${p}alati.html">Kalkulatori i alati</a><a href="${p}svi-clanci.html">Svi članci</a></div>
+      <div><h4>Rubrike</h4>${activeCats.slice(0, 5).map(c => `<a href="${p}${catUrl(c.name)}">${c.name}</a>`).join('')}</div>
+      <div><h4>Još</h4>${activeCats.slice(5).map(c => `<a href="${p}${catUrl(c.name)}">${c.name}</a>`).join('')}<a href="${p}alati.html">Kalkulatori i alati</a><a href="${p}svi-clanci.html">Svi članci</a></div>
       <div><h4>O stranici</h4><a href="${p}o-nama.html">O nama</a><a href="${p}impresum.html">Impresum</a><a href="${p}kontakt.html">Kontakt</a><a href="${p}pravila-privatnosti.html">Pravila privatnosti</a><a href="${p}kolacici.html">Kolačići</a><a href="${p}uvjeti-koristenja.html">Uvjeti korištenja</a><a href="${p}odricanje-odgovornosti.html">Odricanje odgovornosti</a><a href="#" data-cookie-settings>Postavke kolačića</a></div>
     </div>
     <div class="footer-bottom">© ${SITE.founded} ${SITE.name}. Sva prava pridržana. Sadržaj je informativne naravi i ne zamjenjuje službene izvore ni stručni savjet.</div>
   </div></footer>`;
 }
 
-function page({ title, description, rel, body, prefix, type = 'website', jsonld = [], noindex = false, extraHead = '', image = '' }) {
+function page({ title, description, rel, body, prefix, type = 'website', jsonld = [], noindex = false, extraHead = '', image = '', noAds = false }) {
   const canonical = `${SITE.url}/${rel}`.replace(/\/index\.html$/, '/');
   const ld = jsonld.map(o => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n  ');
   return `<!DOCTYPE html>
@@ -204,7 +213,7 @@ function page({ title, description, rel, body, prefix, type = 'website', jsonld 
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="${prefix}css/style.css">
-  ${ads ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsenseClient}" crossorigin="anonymous"></script>` : ''}
+  ${ads && !noAds ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsenseClient}" crossorigin="anonymous"></script>` : ''}
   ${ld}${extraHead}
 </head>
 <body>
@@ -270,17 +279,22 @@ const write = (rel, html) => fs.writeFileSync(path.join(ROOT, rel), html);
 const sitemap = [];
 
 // Članci
-for (const p of posts) {
+const latestGuides = [...guides].sort((a, b) => b.date - a.date || a.title.localeCompare(b.title, 'hr'));
+for (const p of rendered) {
   const c = cat(p.category);
+  const catActive = activeCats.includes(c);
   const sameCat = posts.filter(o => o.category === p.category && o.slug !== p.slug);
   const related = (p.news ? sameCat.slice(0, 4) : sameCat.sort((a, b) => a.title.localeCompare(b.title, 'hr')).slice(0, 4));
-  const latestNews = news.filter(n => n.slug !== p.slug).slice(0, 5);
+  // Bočni stupac: najnovije vijesti ako ih ima, inače najnoviji vodiči.
+  const [sideTitle, sideList] = news.length
+    ? ['Najnovije vijesti', news.filter(n => n.slug !== p.slug).slice(0, 5)]
+    : ['Novo na portalu', latestGuides.filter(n => n.slug !== p.slug).slice(0, 5)];
   const shareUrl = encodeURIComponent(`${SITE.url}/blog/${p.slug}.html`);
   const dateLine = `Objavljeno <time datetime="${iso(p.date)}">${fmtDate(p.date)}</time>`
     + (iso(p.updated) > iso(p.date) ? `</span><span>Ažurirano <time datetime="${iso(p.updated)}">${fmtDate(p.updated)}</time>` : '');
   // Oglas u sredini teksta: nakon otprilike trećine odlomaka.
   let body = p.body;
-  if (ads) {
+  if (ads && !p.hidden) {
     const paras = [...body.matchAll(/<\/p>/g)];
     if (paras.length > 6) { const at = paras[Math.floor(paras.length / 3)].index + 4; body = body.slice(0, at) + adSlot('inArticle') + body.slice(at); }
   }
@@ -288,7 +302,7 @@ for (const p of posts) {
     + (p.srcUrl ? `<p class="source">Izvor: <a href="${p.srcUrl}" rel="nofollow noopener" target="_blank">${p.srcName}</a>${p.srcDate ? `, objava od ${fmtDate(p.srcDate)}` : ''}</p>` : '');
   const html = `<div class="container article-layout">
     <article class="article">
-      <nav class="breadcrumb" aria-label="Putanja"><a href="../index.html">Naslovnica</a><span>/</span><a href="../${catUrl(p.category)}">${p.category}</a></nav>
+      <nav class="breadcrumb" aria-label="Putanja"><a href="../index.html">Naslovnica</a><span>/</span>${catActive ? `<a href="../${catUrl(p.category)}">${p.category}</a>` : p.category}</nav>
       <span class="kicker" style="--c:${c.color}">${p.category}</span>
       <h1>${p.title}</h1>
       <div class="byline">
@@ -316,9 +330,9 @@ for (const p of posts) {
       ${related.length ? `<section class="related"><h2>Pročitajte i</h2><div class="grid small">${related.map(r => card(r, '../', { noDesc: true })).join('')}</div></section>` : ''}
     </article>
     <aside class="sidebar">
-      ${adSlot('sidebar')}
-      <div class="widget"><h3>Najnovije vijesti</h3>${latestNews.map(n => `<a href="${n.slug}.html" class="wlink"><span>${n.title}</span><time datetime="${iso(n.date)}">${fmtDate(n.date)}</time></a>`).join('')}</div>
-      <div class="widget"><h3>Rubrike</h3><div class="chips">${CATEGORIES.map(k => `<a href="../${catUrl(k.name)}" style="--c:${k.color}">${k.name}</a>`).join('')}</div></div>
+      ${p.hidden ? '' : adSlot('sidebar')}
+      <div class="widget"><h3>${sideTitle}</h3>${sideList.map(n => `<a href="${n.slug}.html" class="wlink"><span>${n.title}</span><time datetime="${iso(n.date)}">${fmtDate(n.date)}</time></a>`).join('')}</div>
+      <div class="widget"><h3>Rubrike</h3><div class="chips">${activeCats.map(k => `<a href="../${catUrl(k.name)}" style="--c:${k.color}">${k.name}</a>`).join('')}</div></div>
     </aside>
   </div>`;
   const ld = [{
@@ -330,9 +344,10 @@ for (const p of posts) {
   }, breadcrumbLd([['Naslovnica', ''], [p.category, catUrl(p.category)], [p.title, `blog/${p.slug}.html`]])];
   const faq = [...p.body.matchAll(/<details><summary>([\s\S]*?)<\/summary>\s*<p>([\s\S]*?)<\/p><\/details>/g)];
   if (faq.length) ld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([, q, a]) => ({ '@type': 'Question', name: strip(q), acceptedAnswer: { '@type': 'Answer', text: strip(a) } })) });
-  write(`blog/${p.slug}.html`, page({ title: `${p.title} | ${SITE.name}`, description: p.description, rel: `blog/${p.slug}.html`, body: html, prefix: '../', type: 'article', jsonld: ld, image: p.ogImage || (/.(jpe?g|png|webp)$/i.test(p.image) ? p.image : ''),
+  write(`blog/${p.slug}.html`, page({ title: `${p.title} | ${SITE.name}`, description: p.description, rel: `blog/${p.slug}.html`, body: html, prefix: '../', type: 'article', jsonld: ld,
+    noindex: p.hidden, noAds: p.hidden, image: p.ogImage || (/.(jpe?g|png|webp)$/i.test(p.image) ? p.image : ''),
     extraHead: `\n  <meta property="article:published_time" content="${p.date.toISOString()}">\n  <meta property="article:modified_time" content="${p.updated.toISOString()}">\n  <meta property="article:section" content="${p.category}">` }));
-  sitemap.push([`blog/${p.slug}.html`, p.updated]);
+  if (!p.hidden) sitemap.push([`blog/${p.slug}.html`, p.updated]);
 }
 
 // Kategorije
@@ -363,28 +378,35 @@ for (const c of CATEGORIES) {
 // Naslovnica
 {
   const [lead, ...restNews] = news;
-  const sections = CATEGORIES.filter(c => c.name !== 'Vijesti').map(c => {
-    const list = guides.filter(p => p.category === c.name).slice(0, 4);
+  const author = SITE.authors[SITE.defaultAuthor];
+  const fresh = latestGuides.filter(p => !p.tool).slice(0, 8);
+  const shown = new Set([...fresh, ...tools.slice(0, 8)].map(p => p.slug));
+  const sections = activeCats.filter(c => c.name !== 'Vijesti').map(c => {
+    const list = guides.filter(p => p.category === c.name && !shown.has(p.slug)).slice(0, 4);
     if (!list.length) return '';
     return `<section class="section"><div class="section-head" style="--c:${c.color}"><h2>${c.name}</h2><a href="${catUrl(c.name)}">Sve iz rubrike →</a></div>
       <div class="grid four">${list.map(p => card(p, '', { noDesc: true })).join('')}</div></section>`;
   }).join('\n');
   const popular = ['kako-poloziti-vozacki-ispit-iz-prve', 'ppmv', 'uvoz-rabljenog-automobila-iz-eu-postupak-i-troskovi', 'poticaji-za-kupnju-elektricnih-vozila', 'prijenos-vlasnistva-prijepis-vozila', 'cijena-autoskole', 'registracija-i-tehnicki-pregled-vozila']
     .map(s => posts.find(p => p.slug === s)).filter(Boolean);
+  // Naslovnica najprije pokazuje ono što je samo naše: alate i vodiče s provjerenim službenim podacima.
   const html = `<div class="container">
-    <h1 class="sr-only">${SITE.name}: ${SITE.tagline}</h1>
+    <header class="home-intro">
+      <h1>${SITE.tagline}</h1>
+      <p>Autoškola, propisi, uvoz i registracija, održavanje i kupnja vozila, objašnjeni za hrvatske vozače. Pristojbe, kazne i iznose provjeravamo u Narodnim novinama i na službenim stranicama, a uz svaki podatak navodimo izvor. Portal uređuje ${author.name} (<a href="autor/${SITE.defaultAuthor}.html">o autoru</a>, <a href="o-nama.html">kako radimo</a>).</p>
+    </header>
+    ${tools.length ? `<section class="section"><div class="section-head" style="--c:#0f766e"><h2>Kalkulatori i alati</h2><a href="alati.html">Svi alati (${tools.length}) →</a></div>
+      <div class="grid">${tools.slice(0, 8).map(p => card(p, '')).join('')}</div></section>` : ''}
+    <section class="popular"><h2>Preporučeni vodiči</h2><ol>${popular.map(p => `<li><a href="blog/${p.slug}.html">${p.title}</a></li>`).join('')}</ol></section>
     ${lead ? `<section class="hero-grid">
       <div class="hero-main">${card(lead, '', { big: true })}</div>
-      <div class="hero-side"><h2 class="side-title">Najnovije</h2>${restNews.slice(0, 5).map(p => card(p, '', { compact: true, noDesc: true })).join('')}<a class="more" href="${catUrl('Vijesti')}">Sve vijesti →</a></div>
+      <div class="hero-side"><h2 class="side-title">Vijesti</h2>${restNews.slice(0, 5).map(p => card(p, '', { compact: true, noDesc: true })).join('')}<a class="more" href="${catUrl('Vijesti')}">Sve vijesti →</a></div>
     </section>` : ''}
-    <section class="section"><div class="section-head" style="--c:${cat('Vijesti').color}"><h2>Vijesti</h2><a href="${catUrl('Vijesti')}">Sve vijesti →</a></div>
-      <div class="grid four">${restNews.slice(5, 13).map(p => card(p, '', { noDesc: true })).join('')}</div></section>
-    ${tools.length ? `<section class="section"><div class="section-head" style="--c:#0f766e"><h2>Kalkulatori i alati</h2><a href="alati.html">Svi alati →</a></div>
-      <div class="grid four">${tools.slice(0, 4).map(p => card(p, '', { noDesc: true })).join('')}</div></section>` : ''}
-    <section class="popular"><h2>Preporučeni vodiči</h2><ol>${popular.map(p => `<li><a href="blog/${p.slug}.html">${p.title}</a></li>`).join('')}</ol></section>
+    <section class="section"><div class="section-head" style="--c:#0f172a"><h2>Novo na portalu</h2><a href="svi-clanci.html">Svi članci →</a></div>
+      <div class="grid four">${fresh.map(p => card(p, '', { noDesc: true })).join('')}</div></section>
     ${sections}
   </div>`;
-  write('index.html', page({ title: `${SITE.name} | ${SITE.tagline}`, description: 'Vijesti i praktični vodiči za vozače u Hrvatskoj: autoškola, propisi, održavanje, uvoz i registracija vozila, kupnja automobila i električna vozila.', rel: 'index.html', body: html, prefix: '',
+  write('index.html', page({ title: `${SITE.name} | ${SITE.tagline}`, description: 'Praktični vodiči i kalkulatori za vozače u Hrvatskoj: autoškola, propisi, održavanje, uvoz i registracija vozila, kupnja automobila i električna vozila.', rel: 'index.html', body: html, prefix: '',
     jsonld: [orgLd, { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name, url: SITE.url + '/', inLanguage: 'hr', potentialAction: { '@type': 'SearchAction', target: `${SITE.url}/pretraga.html?q={q}`, 'query-input': 'required name=q' } }] }));
   sitemap.unshift(['', posts[0].date]);
 }
@@ -459,7 +481,7 @@ fs.writeFileSync(path.join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\nDisall
 if (ads) fs.writeFileSync(path.join(ROOT, 'ads.txt'), `google.com, ${SITE.adsenseClient.replace('ca-', '')}, DIRECT, f08c47fec0942fa0\n`);
 else fs.rmSync(path.join(ROOT, 'ads.txt'), { force: true });
 
-console.log(`Objavljeno: ${posts.length} članaka (${news.length} vijesti), ${CATEGORIES.length} rubrika.${ads ? '' : ' AdSense ID nije postavljen.'}`);
+console.log(`Objavljeno: ${posts.length} članaka (${news.length} vijesti), ${activeCats.length} rubrika, ${hiddenPosts.length} skrivenih.${ads ? '' : ' AdSense ID nije postavljen.'}`);
 if (scheduled.length) console.log(`Na čekanju: ${scheduled.length} članaka. Sljedeći ${iso(scheduled[0].date)}: ${scheduled[0].title}. Zadnji ${iso(scheduled.at(-1).date)}.`);
 
 // Pravilo portala: svaki dan mora izaći barem jedan novi članak.

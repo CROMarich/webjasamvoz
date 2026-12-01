@@ -1,7 +1,7 @@
 // Postavke stranice. Prije objave popunite sva polja označena s TODO.
 module.exports = {
   name: 'JaSamVozač',
-  tagline: 'Vodiči i vijesti za vozače u Hrvatskoj',
+  tagline: 'Praktični vodiči za vozače u Hrvatskoj',
 
   // TODO: stvarna domena, bez kose crte na kraju. Koristi se za canonical, sitemap i Open Graph.
   url: 'https://www.jasamvozac.com.hr',

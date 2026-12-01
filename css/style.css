@@ -113,6 +113,12 @@ img { max-width: 100%; display: block; }
 .popular a:hover { text-decoration: underline; }
 @media (max-width: 640px) { .popular ol { columns: 1; } }
 
+/* Uvod na naslovnici */
+.home-intro { padding: 28px 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 28px; }
+.home-intro h1 { font: 700 clamp(28px, 4vw, 40px)/1.15 var(--serif); margin: 0 0 10px; }
+.home-intro p { max-width: 760px; color: var(--muted); margin: 0; font-size: 17px; }
+.home-intro a { color: var(--link); }
+
 /* Rubrike i arhiva */
 .cat-head { padding: 28px 0 20px; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
 .cat-head h1 { font: 700 clamp(30px, 4vw, 42px)/1.1 var(--serif); margin: 6px 0 8px; border-left: 6px solid var(--c); padding-left: 14px; }
